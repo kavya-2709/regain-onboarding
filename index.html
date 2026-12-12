@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Regain · Onboarding redesign — UX case study</title>
+<title>Regain onboarding redesign: a case study by Kavita</title>
 <meta name="description" content="A UX case study: redesigning Regain's Android onboarding so a new student feels the app block a distraction in about a minute, before any permission is asked.">
 <style>
   :root{--bg:#0B0B0C;--bg2:#101012;--card:#151517;--card2:#1C1C1F;--line:#26262A;--text:#F5F5F7;--mute:#A1A1A6;--dim:#6C6C70;--lime:#86D94A;--lime2:#B6F07A;--ink:#14240A;--coral:#FF6B57}
@@ -127,7 +127,20 @@
 
   .princ{display:grid;grid-template-columns:repeat(2,1fr);gap:14px;margin-top:26px}
   .pr{background:var(--card);border:1px solid var(--line);border-radius:20px;padding:20px 22px;display:flex;gap:16px}
-  .pr .ic{flex:0 0 44px;height:44px;border-radius:14px;background:#1a2a10;display:flex;align-items:center;justify-content:center;font-size:20px}
+  .pr .ic{flex:0 0 36px;height:36px;border-radius:50%;border:1.5px solid #3a5a24;color:var(--lime);display:flex;align-items:center;justify-content:center;font-size:15px;font-weight:800}
+  .splitwrap{margin-top:26px;border:1px solid var(--line);border-radius:20px;overflow:hidden}
+  table.split{width:100%;border-collapse:collapse;font-size:15px}
+  .split th,.split td{text-align:left;padding:14px 16px;border-bottom:1px solid var(--line);vertical-align:top}
+  .split tr:last-child td{border-bottom:0}
+  .split th{font-size:12px;letter-spacing:.08em;text-transform:uppercase;color:var(--dim);background:var(--card)}
+  .split th.me{color:var(--lime)}
+  .split td:first-child{font-weight:650;width:18%;white-space:nowrap}
+  .split td:nth-child(2){color:var(--text);background:rgba(134,217,74,.05);width:44%}
+  .split td:nth-child(3){color:var(--dim)}
+  .notes{display:grid;grid-template-columns:repeat(2,1fr);gap:14px;margin-top:20px}
+  .note{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:18px 20px}
+  .note q{display:block;font-size:16px;color:var(--text);font-weight:600}
+  .note p{font-size:14.5px;color:var(--mute);margin-top:8px;padding-left:14px;border-left:2px solid var(--lime)}
   .pr h4{font-size:17px}
   .pr p{font-size:15px;color:var(--mute);margin-top:4px}
 
@@ -162,7 +175,7 @@
   .moment .mo{margin-top:14px;font-size:14px;background:#111;border:1px dashed #333;border-radius:12px;padding:10px 12px;color:var(--mute)}
   .moment .mo b{color:var(--lime)}
 
-  .proto{margin-top:26px;border-radius:30px;padding:40px;display:grid;grid-template-columns:1fr 300px;gap:30px;align-items:center;background:radial-gradient(600px 400px at 80% 40%,rgba(134,217,74,.22),transparent 60%),var(--card);border:1px solid #2f4a1d}
+  .proto{margin-top:44px;border-radius:30px;padding:40px;display:grid;grid-template-columns:1fr 300px;gap:30px;align-items:center;background:radial-gradient(600px 400px at 80% 40%,rgba(134,217,74,.22),transparent 60%),var(--card);border:1px solid #2f4a1d}
   .proto h3{font-size:30px}
   .proto ul{margin-top:14px;padding-left:20px;color:var(--mute);font-size:15.5px}
   .proto li{margin-bottom:6px}
@@ -190,7 +203,7 @@
 
   @media (max-width:1000px){
     .cover-in{grid-template-columns:1fr}.fan{height:520px;max-width:620px;margin:0 auto;width:100%}
-    .fan img{width:200px}.fan .b{width:220px}.fan .tag{display:none}
+    .fan img{width:200px}.fan .b{width:220px}
     .layout{grid-template-columns:1fr;gap:0}
     .toc{position:sticky;top:64px;z-index:40;display:flex;gap:4px;overflow-x:auto;background:rgba(11,11,12,.92);backdrop-filter:blur(12px);margin:0 -28px;padding:8px 20px;max-height:none;border-bottom:1px solid var(--line)}
     .toc p,.toc .cta{display:none}
@@ -200,7 +213,8 @@
   }
   @media (max-width:720px){
     .meta{grid-template-columns:1fr 1fr}
-    .tldr,.finds,.personas,.princ,.verdict,.two{grid-template-columns:1fr}
+    .tldr,.finds,.personas,.princ,.verdict,.two,.notes{grid-template-columns:1fr}
+    .split td:first-child{white-space:normal}
     .nums{grid-template-columns:1fr 1fr}
     .moment,.moment.rev{grid-template-columns:1fr}.moment.rev .mi{order:0}.moment img{margin:0 auto}
     .proto{grid-template-columns:1fr;padding:26px}
@@ -219,7 +233,7 @@
 </svg>
 
 <header class="bar" id="bar">
-  <a class="brand" href="#top"><svg><use href="#logo"/></svg>Regain<small>· onboarding case study</small></a>
+  <a class="brand" href="#top"><svg><use href="#logo"/></svg>Regain<small>Onboarding case study</small></a>
   <span class="sp"></span>
   <a class="pill o" href="wireframes/index.html">Wireframes</a>
   <a class="pill p" href="prototype/index.html">▶ Prototype</a>
@@ -229,26 +243,24 @@
 <section class="cover" id="top">
   <div class="cover-in">
     <div>
-      <div class="kicker"><svg><use href="#logo"/></svg>Regain · UX case study</div>
-      <h1>Feel the block work <span>before</span> we ask for anything.</h1>
-      <p class="lede">Redesigning Regain's Android onboarding for students: from 5+ minutes, 11 questions and 5 permission asks to <b style="color:var(--text)">one blocked app in about a minute</b>.</p>
+      <div class="kicker"><svg><use href="#logo"/></svg>Regain case study</div>
+      <h1>Show the block working <span>before</span> asking for anything.</h1>
+      <p class="lede">I redesigned Regain's Android onboarding so a new student sees an app get blocked in about a minute, before Regain asks for a single permission.</p>
       <div class="ctas">
-        <a class="pill p" href="prototype/index.html">▶ Try the interactive prototype</a>
-        <a class="pill" href="#overview">Read the case study ↓</a>
+        <a class="pill p" href="prototype/index.html">▶ Try the prototype</a>
+        <a class="pill" href="#overview">Read the case study</a>
       </div>
       <div class="meta">
-        <div><b>Role</b>UX design (assignment)</div>
-        <div><b>Platform</b>Android app</div>
+        <div><b>Designer</b>Kavita</div>
+        <div><b>Platform</b>Android</div>
         <div><b>Scope</b>Onboarding only</div>
-        <div><b>Tools</b>Mobbin, Claude, HTML/CSS/JS</div>
+        <div><b>Tools</b>Mobbin, Claude</div>
       </div>
     </div>
     <div class="fan">
-      <img class="a" src="case/img/f08_calendar.webp" alt="Do the math: a 12-month calendar shows 46 days lost, 1 Jan to 15 Feb">
-      <img class="b" src="case/img/f09_pings.webp" alt="They keep pinging: a pile of notifications while Rega studies">
-      <img class="c" src="case/img/f15_plan.webp" alt="Your plan: a summary of everything the student set up">
-      <div class="tag" style="left:0;top:560px"><b>46 days</b> a year, shown as whole months</div>
-      <div class="tag" style="right:2%;top:40px"><b>0</b> permission screens in onboarding</div>
+      <img class="a" src="case/img/f08_calendar.webp" alt="A 12-month calendar shows 46 days lost, 1 Jan to 15 Feb">
+      <img class="b" src="case/img/f09_pings.webp" alt="A pile of notifications while Rega studies">
+      <img class="c" src="case/img/f15_plan.webp" alt="A summary of the plan the student set up">
     </div>
   </div>
 </section>
@@ -262,10 +274,10 @@
     <a href="#personas"><i>04</i>Personas</a>
     <a href="#storyboard"><i>05</i>Storyboard</a>
     <a href="#principles"><i>06</i>Principles</a>
-    <a href="#iterations"><i>07</i>Iterations</a>
-    <a href="#final"><i>08</i>Final design</a>
-    <a href="#prototype"><i>09</i>Prototype</a>
-    <a href="#compare"><i>10</i>Before vs after</a>
+    <a href="#process"><i>07</i>My work vs AI</a>
+    <a href="#iterations"><i>08</i>Iterations</a>
+    <a href="#final"><i>09</i>Final design</a>
+    <a href="#compare"><i>10</i>Before and after</a>
     <a href="#testing"><i>11</i>Testing plan</a>
     <a href="#learnings"><i>12</i>Learnings</a>
     <div class="cta"><a class="pill p" href="prototype/index.html" style="font-size:13.5px;padding:9px 16px">▶ Open prototype</a></div>
@@ -275,82 +287,82 @@
 
   <section class="sec" id="overview">
     <div class="eyebrow"><i>01</i>Overview</div>
-    <h2>A focus app that asks for trust before it earns it.</h2>
-    <p class="intro">Regain blocks distracting apps while students study. To do that on Android it needs sensitive permissions, and today's onboarding asks for them at the very end of a long, guilt-heavy flow. This redesign makes the student <em>feel</em> Regain work first.</p>
+    <h2>New students wait over 5 minutes to see what Regain does.</h2>
+    <p class="intro">Regain blocks distracting apps while students study. Today a new user answers 11 questions, sits through a guilt-heavy story and grants 5 permissions before the first app is blocked. I moved that first block to about a minute in, and took permissions out of onboarding.</p>
     <div class="tldr reveal">
-      <div><b>Problem</b><p>5+ minutes, ~30 screens and 5 permission asks before a new user sees a single app blocked.</p></div>
-      <div><b>Solution</b><p>Tappable questions, a 3-beat story built from the user's own answers, a 2-minute focus with "try opening Instagram", then a plan.</p></div>
-      <div><b>Outcome</b><p>An interactive hi-fi prototype, final wireframes and a test plan, ready to validate with students.</p></div>
+      <div><b>Problem</b><p>About 30 screens and 5 permission asks before a new user sees one app blocked.</p></div>
+      <div><b>Solution</b><p>A few quick questions, a short story built from the user's answers, a 2-minute focus session, then a plan.</p></div>
+      <div><b>Deliverables</b><p>A clickable hi-fi prototype, final wireframes and a test plan.</p></div>
     </div>
     <div class="nums reveal">
-      <div class="num"><b><span class="from">5+ min</span><em>~60 s</em></b><span>to the first blocked app</span></div>
+      <div class="num"><b><span class="from">5+ min</span><em>~1 min</em></b><span>to the first blocked app</span></div>
       <div class="num"><b><span class="from">5</span><em>0</em></b><span>permission screens in onboarding</span></div>
-      <div class="num"><b><span class="from">11</span><em>6</em></b><span>questions, each used later</span></div>
-      <div class="num"><b><span class="from">~30</span><em>13</em></b><span>steps, ending on a plan</span></div>
+      <div class="num"><b><span class="from">11</span><em>6</em></b><span>questions, each one used later</span></div>
+      <div class="num"><b><span class="from">~30</span><em>13</em></b><span>screens, ending on a plan</span></div>
     </div>
   </section>
 
   <section class="sec" id="problem">
     <div class="eyebrow"><i>02</i>The problem</div>
-    <h2>Today's onboarding, as a new student sees it.</h2>
+    <h2>What a new student goes through today.</h2>
     <p class="intro">I installed Regain from the Play Store and screen-recorded my first run. These are the key moments, in order.</p>
 
     <div class="timeline reveal">
-      <div style="flex:1.6"><b>0:00–2:27</b>11 questions</div>
-      <div class="red" style="flex:1.4"><b>2:33–4:00</b>Story: guilt, then praise</div>
-      <div class="gray" style="flex:.9"><b>4:18–5:12</b>Pro offer (out of scope)</div>
-      <div style="flex:.9"><b>5:12–5:36</b>Schedule, sign-in</div>
+      <div style="flex:1.6"><b>0:00 to 2:27</b>11 questions</div>
+      <div class="red" style="flex:1.4"><b>2:33 to 4:00</b>Guilt, then praise</div>
+      <div class="gray" style="flex:.9"><b>4:18 to 5:12</b>Pro offer (out of scope)</div>
+      <div style="flex:.9"><b>5:12 to 5:36</b>Schedule, sign-in</div>
       <div class="red" style="flex:1.2"><b>After 5:36</b>4 permission screens</div>
       <div class="win" style="flex:.7"><b>The end</b>First block</div>
     </div>
 
     <div class="strip reveal">
       <div class="shot"><span class="n">1</span><img src="case/img/c02_hear.webp" alt="How did you hear about Regain?"><p><span class="t">0:27</span><b>Marketing first</b>"How did you hear about Regain?" is the first real question.</p></div>
-      <div class="shot"><span class="n">2</span><img src="case/img/c03_born.webp" alt="What year were you born?"><p><span class="t">0:39</span><b>Unused data</b>Birth year, preset to 2008, never used again.</p></div>
-      <div class="shot"><span class="n">3</span><img src="case/img/c04_exam.webp" alt="Exam search with keyboard open"><p><span class="t">0:57</span><b>30 s in a search box</b>Categories, search, then "Add ceedpro" before finding CEED.</p></div>
+      <div class="shot"><span class="n">2</span><img src="case/img/c03_born.webp" alt="What year were you born?"><p><span class="t">0:39</span><b>Unused data</b>Birth year is asked and never used again.</p></div>
+      <div class="shot"><span class="n">3</span><img src="case/img/c04_exam.webp" alt="Exam search with keyboard open"><p><span class="t">0:57</span><b>30 seconds to find an exam</b>CEED wasn't in the list, so I had to search for it.</p></div>
       <div class="shot"><span class="n">4</span><img src="case/img/c05_guilt.webp" alt="You are helping your competition get good grades"><p><span class="t">2:33</span><b>Guilt as the hook</b>"You are helping your competition get good grades."</p></div>
-      <div class="shot"><span class="n">5</span><img src="case/img/c06_months.webp" alt="Your 6 hours daily become 3 months a year"><p><span class="t">2:45</span><b>A strong idea, wrong tone</b>"6 hours daily become 3 months a year" works. The framing around it doesn't.</p></div>
-      <div class="shot"><span class="n">6</span><img src="case/img/c07_behind.webp" alt="You fall behind your competition"><p><span class="t">2:55</span><b>Anxiety for anxious users</b>"You fall behind your competition."</p></div>
+      <div class="shot"><span class="n">5</span><img src="case/img/c06_months.webp" alt="Your 6 hours daily become 3 months a year"><p><span class="t">2:45</span><b>Good idea, wrong tone</b>"6 hours a day is 3 months a year" is strong. The framing around it isn't.</p></div>
+      <div class="shot"><span class="n">6</span><img src="case/img/c07_behind.webp" alt="You fall behind your competition"><p><span class="t">2:55</span><b>More pressure</b>"You fall behind your competition."</p></div>
       <div class="group">
-        <span class="lab">4 PERMISSION SCREENS, AFTER 5+ MIN</span>
-        <div class="shot"><span class="n">7</span><img src="case/img/c08_perm_usage.webp" alt="Usage access permission"><p><b>Usage access</b>"To find your distracting apps"</p></div>
-        <div class="shot"><span class="n">8</span><img src="case/img/c09_perm_notif.webp" alt="Notification permission"><p><b>Notifications, again</b>Already asked on the welcome screen.</p></div>
-        <div class="shot"><span class="n">9</span><img src="case/img/c10_perm_bg.webp" alt="Background permission"><p><b>Background</b>"To keep the focus timer running"</p></div>
-        <div class="shot"><span class="n">10</span><img src="case/img/c11_perm_overlay.webp" alt="Display over other apps permission"><p><b>Display over apps</b>The most sensitive ask, when patience is lowest.</p></div>
+        <span class="lab">4 PERMISSION SCREENS, AFTER 5+ MINUTES</span>
+        <div class="shot"><span class="n">7</span><img src="case/img/c08_perm_usage.webp" alt="Usage access permission"><p><b>Usage access</b>To find distracting apps.</p></div>
+        <div class="shot"><span class="n">8</span><img src="case/img/c09_perm_notif.webp" alt="Notification permission"><p><b>Notifications, again</b>Already asked on the first screen.</p></div>
+        <div class="shot"><span class="n">9</span><img src="case/img/c10_perm_bg.webp" alt="Background permission"><p><b>Background</b>To keep the timer running.</p></div>
+        <div class="shot"><span class="n">10</span><img src="case/img/c11_perm_overlay.webp" alt="Display over other apps permission"><p><b>Display over apps</b>The most sensitive ask comes when patience is lowest.</p></div>
       </div>
-      <div class="shot"><span class="n g">★</span><img src="case/img/c12_try_ig.webp" alt="Try opening Instagram"><p><b>The aha, at the very end</b>"Try opening Instagram." The best moment in the flow comes last.</p></div>
+      <div class="shot"><span class="n g">11</span><img src="case/img/c12_try_ig.webp" alt="Try opening Instagram"><p><b>The best moment comes last</b>"Try opening Instagram" is where Regain finally proves itself.</p></div>
     </div>
   </section>
 
   <section class="sec" id="audit">
     <div class="eyebrow"><i>03</i>Audit findings</div>
-    <h2>Where a new student would drop off.</h2>
+    <h2>Where a new student is likely to drop off.</h2>
     <div class="finds reveal">
-      <div class="find"><span class="sev h">High</span><h4>Permissions: too many, too early, badly ordered</h4><p>Notifications are asked on the welcome screen and again later. Display-over-apps, the scariest one, comes last. "Complete the last step" is followed by sign-in and 4 more asks.</p></div>
+      <div class="find"><span class="sev h">High</span><h4>Too many permissions, asked too late</h4><p>Notifications are asked twice. Display-over-apps, the scariest one, comes last. "Complete the last step" is followed by sign-in and 4 more asks.</p></div>
       <div class="find"><span class="sev h">High</span><h4>Too long before the app proves itself</h4><p>About 30 screens and 11 questions before anything is blocked.</p></div>
-      <div class="find"><span class="sev h">High</span><h4>Guilt-based story</h4><p>Red screens about "competition", then "you are a good student" a minute later. Students who are already anxious get more anxious.</p></div>
-      <div class="find"><span class="sev m">Medium</span><h4>Questions that don't help the user</h4><p>Marketing source and birth year are asked first. Single and multi-select look the same.</p></div>
-      <div class="find"><span class="sev m">Medium</span><h4>The exam picker</h4><p>Categories, search and a long list. Less common exams like CEED are hard to find.</p></div>
-      <div class="find"><span class="sev k">Keep</span><h4>What already works</h4><p>The dark theme (good for focus), the lime accent, Rega the mascot, the "6 hours → 3 months" idea and "try opening Instagram".</p></div>
+      <div class="find"><span class="sev h">High</span><h4>A story built on guilt</h4><p>Red screens about "competition", then "you are a good student" a minute later. Anxious students get more anxious.</p></div>
+      <div class="find"><span class="sev m">Medium</span><h4>Questions that don't help the user</h4><p>Marketing source and birth year come first. Single and multi-select look the same.</p></div>
+      <div class="find"><span class="sev m">Medium</span><h4>Hard-to-use exam picker</h4><p>Categories, search and a long list. Less common exams are hard to find.</p></div>
+      <div class="find"><span class="sev k">Keep</span><h4>What already works</h4><p>The dark theme, the lime accent, Rega the mascot, the "hours become months" idea and "try opening Instagram".</p></div>
     </div>
-    <div class="quote reveal">How might we help a first-time student understand Regain and feel it block a distraction, before asking them to trust it with their phone?<span>Design question</span></div>
+    <div class="quote reveal">How might we help a new student feel Regain block a distraction before we ask them to trust it with their phone?<span>Design question</span></div>
   </section>
 
   <section class="sec" id="personas">
     <div class="eyebrow"><i>04</i>Personas</div>
-    <h2>Two students, two kinds of hesitation.</h2>
+    <h2>Two students, two reasons to hesitate.</h2>
     <div class="personas">
       <div class="persona reveal">
         <div class="art" id="artAnanya"></div>
         <div class="pb">
           <h3>Ananya, 21</h3>
-          <div class="who">CEED aspirant · final-year student, Pune</div>
+          <div class="who">Preparing for CEED, final-year student in Pune</div>
           <q>Why does a timer need to see my screen?</q>
           <dl>
             <dt>Goal</dt><dd>Protect 4 study hours every evening</dd>
-            <dt>Phone</dt><dd>~6 h screen time, mostly reels and YouTube</dd>
-            <dt>Pain</dt><dd>"Just one reel" costs 30+ minutes. Her exam is rarely listed in study apps.</dd>
-            <dt>Design for</dt><dd>Permission trust; "Other exam" as an equal option</dd>
+            <dt>Phone</dt><dd>About 6 hours a day, mostly reels and YouTube</dd>
+            <dt>Pain</dt><dd>One reel turns into 30 minutes. Study apps rarely list her exam.</dd>
+            <dt>Design for</dt><dd>Trust around permissions, and "Other exam" as a normal option</dd>
           </dl>
         </div>
       </div>
@@ -358,13 +370,13 @@
         <div class="art" id="artRohan"></div>
         <div class="pb">
           <h3>Rohan, 19</h3>
-          <div class="who">NEET repeater · drop year in Kota</div>
+          <div class="who">Retaking NEET, drop year in Kota</div>
           <q>I just installed this. I don't even know what it does yet.</q>
           <dl>
             <dt>Goal</dt><dd>Stop opening Shorts and BGMI between study blocks</dd>
             <dt>Phone</dt><dd>Budget Android, low on battery and storage</dd>
-            <dt>Pain</dt><dd>Already anxious; "you're falling behind" content makes it worse</dd>
-            <dt>Design for</dt><dd>A story without guilt; a fast first win</dd>
+            <dt>Pain</dt><dd>Already anxious. "You're falling behind" makes it worse.</dd>
+            <dt>Design for</dt><dd>A story without guilt, and a quick first win</dd>
           </dl>
         </div>
       </div>
@@ -374,169 +386,180 @@
   <section class="sec" id="storyboard">
     <div class="eyebrow"><i>05</i>Storyboard</div>
     <h2>Rohan's evening, with the new onboarding.</h2>
-    <p class="intro">The flow is designed around one real moment: a student who wants to study, and a phone that won't let him.</p>
+    <p class="intro">I designed the flow around one moment: a student who wants to study, and a phone that keeps pulling him away.</p>
     <div class="board" id="board"></div>
   </section>
 
   <section class="sec" id="principles">
     <div class="eyebrow"><i>06</i>Principles</div>
-    <h2>Four rules every screen had to follow.</h2>
+    <h2>Four rules I held every screen to.</h2>
     <div class="princ reveal">
-      <div class="pr"><div class="ic">🔓</div><div><h4>Value before permission</h4><p>No permission screens in onboarding. Android asks at the first real session, when the reason is obvious.</p></div></div>
-      <div class="pr"><div class="ic">🪞</div><div><h4>Their numbers, not guilt</h4><p>Every story beat is built from the student's own answers: their apps, their hours, their exam.</p></div></div>
-      <div class="pr"><div class="ic">👆</div><div><h4>One tap, one idea</h4><p>Short questions that auto-advance. Each answer is used later, or it's cut.</p></div></div>
-      <div class="pr"><div class="ic">🌙</div><div><h4>Keep what students love</h4><p>The dark theme, lime accent and Rega stay. Motion carries the story, not more text.</p></div></div>
+      <div class="pr"><div class="ic">1</div><div><h4>Show value before asking for permission</h4><p>No permission screens in onboarding. Android asks during the first real session, when the reason is obvious.</p></div></div>
+      <div class="pr"><div class="ic">2</div><div><h4>Use their numbers, not guilt</h4><p>The story is built from the student's own answers: their apps, their hours, their exam.</p></div></div>
+      <div class="pr"><div class="ic">3</div><div><h4>One tap per question</h4><p>Short questions that move on by themselves. If an answer isn't used later, the question goes.</p></div></div>
+      <div class="pr"><div class="ic">4</div><div><h4>Keep what students already like</h4><p>The dark theme, lime accent and Rega stay. Motion explains things so the text can stay short.</p></div></div>
+    </div>
+  </section>
+
+  <section class="sec" id="process">
+    <div class="eyebrow"><i>07</i>My work vs AI</div>
+    <h2>I did the thinking. AI did the building.</h2>
+    <p class="intro">I used Claude, an AI assistant, as my builder. It wrote the code, made wireframe options and captured screenshots. The research, the framing and every design decision were mine. Here is how the work was split.</p>
+    <div class="splitwrap reveal">
+      <table class="split">
+        <tr><th>Stage</th><th class="me">What I did</th><th class="ai">What Claude did</th></tr>
+        <tr><td>Research</td><td>Installed Regain as a new user, recorded my whole first run and noted where I hesitated or felt pushed.</td><td>Logged timestamps from my recording and counted screens, questions and permission asks.</td></tr>
+        <tr><td>Problem and scope</td><td>Chose what to fix: time to first block, permissions and the guilt story. Kept the paywall out of scope.</td><td>Turned my notes into a written audit, which I checked.</td></tr>
+        <tr><td>Users and story</td><td>Decided who this is for: exam students who are anxious and wary of permissions. Set the storyboard moments.</td><td>Wrote up the persona cards and drew the illustrations from my brief.</td></tr>
+        <tr><td>Wireframes</td><td>Set the question for each round, compared the options and picked what carried forward.</td><td>Generated wireframe variations for each round.</td></tr>
+        <tr><td>Hi-fi prototype</td><td>Reviewed every version on screen and wrote the list of changes for the next one.</td><td>Wrote the HTML, CSS and JavaScript, including all animations.</td></tr>
+        <tr><td>Case study</td><td>Set the story and structure, and cut the iterations down to the ones that mattered.</td><td>Built this page and captured the screenshots.</td></tr>
+      </table>
+    </div>
+    <h3 style="margin-top:44px">My review notes that changed the design</h3>
+    <p class="body" style="margin-top:6px">Each round, I tested the prototype and wrote down what felt wrong. These notes (shortened here) drove most of the final design.</p>
+    <div class="notes reveal">
+      <div class="note"><q>The 46 days look random. They don't feel like lost time.</q><p>The days now fill one unbroken run on a 12-month calendar: 1 Jan to 15 Feb.</p></div>
+      <div class="note"><q>Too many pop-ups, and Instagram shows up twice.</q><p>One calm pile of notifications, each app once.</p></div>
+      <div class="note"><q>Take the permission screens out of onboarding.</q><p>Permissions are asked during the first real session instead.</p></div>
+      <div class="note"><q>It ends suddenly. Summarise what I set up.</q><p>Added a plan screen at the end.</p></div>
+      <div class="note"><q>The subtexts are too long.</q><p>Every subtext cut to one short line.</p></div>
+      <div class="note"><q>The loader should be a moment, not a spinner. Make the flip feel physical.</q><p>A split-flap calendar that folds on a hinge and bounces when it lands.</p></div>
     </div>
   </section>
 
   <section class="sec" id="iterations">
-    <div class="eyebrow"><i>07</i>Iterations</div>
-    <h2>The three rounds that shaped the final.</h2>
-    <p class="intro">I explored more than shown here. These are the rounds where the key decisions were made. <a href="wireframes/evolution.html">See the full evolution →</a></p>
+    <div class="eyebrow"><i>08</i>Iterations</div>
+    <h2>Two versions that led to the final.</h2>
+    <p class="intro">I went through several rounds. These two changed the direction. Everything after them was refinement.</p>
 
     <div class="iter reveal">
-      <div class="ih"><span class="no">Round 1</span><h3>Lean flow, real screen time</h3><a href="wireframes/round1.html">wireframes ↗</a></div>
-      <p class="q"><b>Question:</b> what's the shortest path to the first blocked app? Two questions, two permissions, then a 2-minute focus. The "wow" was the user's real screen time, read with usage access.</p>
-      <div class="wide"><img src="case/img/w1_round1_lean.webp" alt="Round 1 wireframes: lean flow"></div>
+      <div class="ih"><span class="no">Iteration 1</span><h3>Wireframes: following the student's own order</h3></div>
+      <p class="q"><b>Question:</b> in what order would a student naturally answer? Study hours, then exam, then which exam, then a short story, then pick apps, then a first focus session. Earlier rounds showed real screen time, but that needed a permission up front, so I dropped it.</p>
+      <div class="wide"><img src="case/img/w4_round4_v1.webp" alt="Iteration 1 wireframes"></div>
       <div class="verdict">
-        <div class="ok"><h5>Worked</h5><ul><li>Exams as a few big buttons</li><li>Focus on the first block</li><li>Real numbers are powerful</li></ul></div>
-        <div class="no"><h5>Didn't</h5><ul><li>Real numbers need usage access up front: the same drop-off risk</li><li>Too few questions to feel personal</li></ul></div>
-        <div class="nx"><h5>Next</h5><ul><li>Get the "your numbers" moment without a permission</li><li>Follow how a student thinks about their day</li></ul></div>
+        <div class="ok"><h5>Worked</h5><ul><li>Each answer leads into the next</li><li>"Other exam" as a normal button, no search</li><li>"What pulls you away?" pre-picks the apps to block</li></ul></div>
+        <div class="no"><h5>Didn't work</h5><ul><li>Permissions were still inside the flow</li><li>Asking for study time early felt like a form</li><li>The story screens were static</li></ul></div>
+        <div class="nx"><h5>Next</h5><ul><li>Build it in hi-fi with an animated Rega</li><li>Move the time-of-day question to the end</li></ul></div>
       </div>
     </div>
     <div class="arrow">led to</div>
 
     <div class="iter reveal">
-      <div class="ih"><span class="no">Round 4</span><h3>The student's own order</h3><a href="wireframes/round4.html">wireframes ↗</a></div>
-      <p class="q"><b>Question:</b> what order would a student answer in? Study hours → exam? → which exam → a short story → pick apps → first focus. A parallel version added <b>"What pulls you away?"</b>, which became a keeper.</p>
-      <div class="wide"><img src="case/img/w4_round4_v1.webp" alt="Round 4 wireframes: quick start"></div>
-      <div class="verdict">
-        <div class="ok"><h5>Worked</h5><ul><li>Each answer leads into the next</li><li>"Other exam" as an equal button, no search</li><li>"What pulls you away" pre-picks apps</li></ul></div>
-        <div class="no"><h5>Didn't</h5><ul><li>Permissions still sat inside the flow</li><li>Study time asked early felt like a form</li><li>Static story screens</li></ul></div>
-        <div class="nx"><h5>Next</h5><ul><li>Hi-fi in code, with Rega animated</li><li>Move time of day to the very end</li></ul></div>
-      </div>
-    </div>
-    <div class="arrow">led to</div>
-
-    <div class="iter reveal">
-      <div class="ih"><span class="no">Hi-fi · motion pass</span><h3>Story told with motion</h3></div>
-      <p class="q"><b>Question:</b> can motion show "you're losing time" and "Regain blocks it" without walls of text? References from Mobbin: Jomo's "Let's do the math", Opal, Forest and FocusFlight. A "time on these apps" guess was added to power the math.</p>
+      <div class="ih"><span class="no">Iteration 2</span><h3>First hi-fi: telling the story with motion</h3></div>
+      <p class="q"><b>Question:</b> can motion show "you're losing time" and "Regain blocks it" without long text? I looked at Jomo, Opal, Forest and FocusFlight on Mobbin for references.</p>
       <div class="strip" style="padding-top:18px">
-        <div class="shot dev" style="flex-basis:220px"><img src="case/img/m1_dots.webp" alt="46 days on a 365-dot grid" style="width:220px"><p><b>365 random dots</b>Looked nice, meant nothing.</p></div>
-        <div class="shot dev" style="flex-basis:220px"><img src="case/img/m2_busy.webp" alt="Busy mind with pop-ups and badges" style="width:220px"><p><b>Pop-up wall</b>Covered the screen; Instagram twice.</p></div>
+        <div class="shot dev" style="flex-basis:220px"><img src="case/img/m1_dots.webp" alt="46 days scattered on a 365-dot grid" style="width:220px"><p><b>365 scattered dots</b>Looked nice, but didn't read as lost time.</p></div>
+        <div class="shot dev" style="flex-basis:220px"><img src="case/img/m2_busy.webp" alt="Pop-ups and badges around Rega" style="width:220px"><p><b>Wall of pop-ups</b>Too busy, and Instagram appeared twice.</p></div>
         <div class="shot dev" style="flex-basis:220px"><img src="case/img/m3_perm.webp" alt="Permission step inside onboarding" style="width:220px"><p><b>Permission step</b>Still the weakest moment.</p></div>
       </div>
       <div class="verdict">
-        <div class="ok"><h5>Worked</h5><ul><li>"Do the math" as story beat 1</li><li>Rega carrying each scene</li></ul></div>
-        <div class="no"><h5>Didn't</h5><ul><li>Scattered days don't read as time lost</li><li>Every element fought for attention</li><li>No summary at the end</li></ul></div>
-        <div class="nx"><h5>Final pass</h5><ul><li>Days in one run on a 12-month calendar</li><li>One calm notification pile</li><li>No permissions; end on a plan</li></ul></div>
+        <div class="ok"><h5>Worked</h5><ul><li>"Do the math" as the first story beat</li><li>Rega carrying each scene</li></ul></div>
+        <div class="no"><h5>Didn't work</h5><ul><li>Scattered days didn't feel like time lost</li><li>Too many things competing for attention</li><li>No summary at the end</li></ul></div>
+        <div class="nx"><h5>Final</h5><ul><li>Days in one run on a calendar</li><li>One calm notification pile</li><li>No permissions, and end on a plan</li></ul></div>
       </div>
     </div>
   </section>
 
   <section class="sec" id="final">
-    <div class="eyebrow"><i>08</i>Final design</div>
-    <h2>13 steps in five short chapters.</h2>
-    <p class="intro">Every screen below is from the working prototype. Questions auto-advance, and the story uses the student's own answers.</p>
+    <div class="eyebrow"><i>09</i>Final design</div>
+    <h2>13 screens in five short parts.</h2>
+    <p class="intro">Every screen below is from the working prototype. Questions move on by themselves, and the story uses the student's own answers.</p>
 
     <div class="chap">
-      <div class="ch"><b>Chapter 1</b><span>About you</span></div>
-      <h3>Questions a student expects, and nothing else.</h3>
+      <div class="ch"><b>Part 1</b><span>About you</span></div>
+      <h3>Only the questions the flow actually uses.</h3>
       <div class="strip reveal">
         <div class="shot dev"><img src="case/img/f01_welcome.webp" alt="Welcome screen"><p><b>Welcome</b>What Regain does, in one line.</p></div>
         <div class="shot dev"><img src="case/img/f02_hours.webp" alt="Study hours"><p><b>Study hours</b>Ranges are easy to answer honestly.</p></div>
         <div class="shot dev"><img src="case/img/f03_prep.webp" alt="Preparing for an exam?"><p><b>Exam?</b>"Not right now" skips the list.</p></div>
-        <div class="shot dev"><img src="case/img/f04_exam.webp" alt="Which exam"><p><b>Which exam</b>Five equal buttons. No search.</p></div>
+        <div class="shot dev"><img src="case/img/f04_exam.webp" alt="Which exam"><p><b>Which exam</b>Five buttons. No search.</p></div>
         <div class="shot dev"><img src="case/img/f05_pulls.webp" alt="What pulls you away"><p><b>What pulls you away</b>Pre-picks the apps to block.</p></div>
-        <div class="shot dev"><img src="case/img/f06_time.webp" alt="Time on these apps"><p><b>Time on these apps</b>A guess replaces usage access.</p></div>
+        <div class="shot dev"><img src="case/img/f06_time.webp" alt="Time on these apps"><p><b>Time on these apps</b>Their estimate, so no permission is needed.</p></div>
       </div>
     </div>
 
     <div class="chap">
-      <div class="ch"><b>Chapter 2</b><span>Get it · 3 story beats</span></div>
-      <h3>Their numbers, then their pings, then the fix.</h3>
+      <div class="ch"><b>Part 2</b><span>The story, in three beats</span></div>
+      <h3>Their numbers, then their notifications, then the fix.</h3>
       <div class="moment reveal">
         <div class="mi"><img src="case/img/f07_flap.webp" alt="Split-flap calendar loader"></div>
-        <div><h4>The loader is the story.</h4><p>Instead of a spinner, a split-flap desk calendar flips through the year. Every page is a day marked “−3 h”.</p><div class="mo"><b>Motion:</b> the top half folds down on a hinge and the bottom half drops in with an overshoot. Slow, then a fast flutter through the year, then a bouncy stop on 31 Dec.</div></div>
+        <div><h4>The loading screen tells the story.</h4><p>Instead of a spinner, a flip calendar runs through the year. Each page is a day with 3 hours lost.</p><div class="mo"><b>Motion:</b> each page folds down on a hinge and lands with a small bounce. It starts slow, speeds up, then stops on 31 Dec.</div></div>
       </div>
       <div class="moment rev reveal">
         <div class="mi"><img src="case/img/f08_calendar.webp" alt="46 days on a 12-month calendar"></div>
-        <div><h4>46 days, as whole months.</h4><p>“1 Jan to 15 Feb, gone to reels and games.” The days fill in one unbroken run, so the loss reads as real time. It keeps the current app's strongest idea and drops the guilt.</p><div class="mo"><b>Motion:</b> the counter climbs as the calendar fills day by day.</div></div>
+        <div><h4>46 days, shown as whole months.</h4><p>"1 Jan to 15 Feb, gone to reels and games." The days fill one unbroken run, so the loss feels real. It keeps the current app's best idea without the guilt.</p><div class="mo"><b>Motion:</b> the number counts up as the calendar fills.</div></div>
       </div>
       <div class="moment reveal">
         <div class="mi"><img src="case/img/f09_pings.webp" alt="Notification pile while Rega studies"></div>
-        <div><h4>Even while you study, they keep pinging.</h4><p>Each of their own apps pings once and lands on a growing pile while Rega tries to read. Attention lost, not just minutes.</p><div class="mo"><b>Motion:</b> new pings drop on top; older ones slide down and dim.</div></div>
+        <div><h4>They keep pinging while you study.</h4><p>Each of their apps sends one notification, and they stack up while Rega tries to read. The cost is attention, not only minutes.</p><div class="mo"><b>Motion:</b> new notifications land on top and older ones fade back.</div></div>
       </div>
       <div class="moment rev reveal">
-        <div class="mi"><img src="case/img/f10_blocked_pill.webp" alt="Pings fold into a Blocked while you study pill"></div>
-        <div><h4>Regain blocks them while you study.</h4><p>The same pile folds into one locked pill. “They unlock when you finish. Nothing gets deleted.” answers the biggest fear right before picking apps.</p><div class="mo"><b>Motion:</b> cards tuck into the pill one by one and Rega goes back to reading.</div></div>
+        <div class="mi"><img src="case/img/f10_blocked_pill.webp" alt="Notifications fold into a Blocked while you study label"></div>
+        <div><h4>Regain blocks them while you study.</h4><p>The pile folds into one "Blocked" label. "They unlock when you finish. Nothing gets deleted." answers the biggest worry right before picking apps.</p><div class="mo"><b>Motion:</b> the notifications tuck in one by one, and Rega goes back to reading.</div></div>
       </div>
     </div>
 
     <div class="chap">
-      <div class="ch"><b>Chapters 3–5</b><span>Make it yours · Feel it work · Your plan</span></div>
-      <h3>Confirm, test it, make it daily.</h3>
+      <div class="ch"><b>Parts 3 to 5</b><span>Pick apps, try it, make it daily</span></div>
+      <h3>Feel the block, then set a routine.</h3>
       <div class="strip reveal">
-        <div class="shot dev"><img src="case/img/f11_apps.webp" alt="Pick apps to block"><p><b>Pick apps</b>Pre-picked from their answers.</p></div>
-        <div class="shot dev"><img src="case/img/f12_focus.webp" alt="2-minute focus with try opening Instagram"><p><b>2-minute focus</b>Small enough to say yes to.</p></div>
-        <div class="shot dev"><img src="case/img/f13_blockscreen.webp" alt="Not now, Instagram"><p><b>The aha</b>“Not now, Instagram.” In about a minute.</p></div>
+        <div class="shot dev"><img src="case/img/f11_apps.webp" alt="Pick apps to block"><p><b>Pick apps</b>Already selected from their answers.</p></div>
+        <div class="shot dev"><img src="case/img/f12_focus.webp" alt="2-minute focus with try opening Instagram"><p><b>2-minute focus</b>Short enough to say yes to.</p></div>
+        <div class="shot dev"><img src="case/img/f13_blockscreen.webp" alt="Not now, Instagram"><p><b>The block</b>"Not now, Instagram." About a minute in.</p></div>
         <div class="shot dev"><img src="case/img/f14_habit.webp" alt="Daily focus time"><p><b>Make it daily</b>Time of day is asked last, after the win.</p></div>
-        <div class="shot dev"><img src="case/img/f15_plan.webp" alt="Your plan summary"><p><b>Your plan</b>Days lost become days to win back.</p></div>
+        <div class="shot dev"><img src="case/img/f15_plan.webp" alt="Your plan summary"><p><b>Your plan</b>Everything they set up, on one screen.</p></div>
       </div>
-      <p class="body">Permissions move to the <b>first real session</b> from Home, asked just-in-time with one line on why. The <a href="wireframes/index.html">final wireframes</a> cover every state: not preparing, nothing picked, story skipped, daily focus skipped.</p>
-      <div class="wide"><img src="case/img/w9_final_lofi.webp" alt="Final lo-fi wireframes of the whole flow"></div>
+      <p class="body">Permissions move to the <b>first real session</b> from Home, each with one line on why it's needed. The <a href="wireframes/index.html">final wireframes</a> also cover the edge cases: not preparing for an exam, no apps picked, story skipped, daily focus skipped.</p>
+      <div class="wide"><img src="case/img/w9_final_lofi.webp" alt="Final wireframes of the whole flow"></div>
     </div>
-  </section>
 
-  <section class="sec" id="prototype">
-    <div class="eyebrow"><i>09</i>Interactive prototype</div>
-    <h2>Click through it yourself.</h2>
     <div class="proto reveal">
       <div>
-        <h3>Regain onboarding · hi-fi</h3>
+        <h3>Try the prototype</h3>
         <ul>
-          <li>Every screen works: answer, watch the story, pick apps, try opening Instagram.</li>
-          <li>On desktop, a side panel explains the why behind each screen and lets you jump to any step.</li>
-          <li>Switch to <b>V2 · Personal plan</b> (top-left) for an alternative with a daily goal and Pro features labelled, not sold.</li>
+          <li>Every screen works: answer the questions, watch the story, pick apps and try opening Instagram.</li>
+          <li>On a laptop, a side panel explains each screen and lets you jump to any step.</li>
+          <li>"V2" (top left) is an alternative version with a daily goal.</li>
         </ul>
         <div class="ctas"><a class="pill p" href="prototype/index.html">▶ Open the prototype</a><a class="pill" href="wireframes/index.html">Final wireframes</a></div>
       </div>
-      <img src="case/img/f13_blockscreen.webp" alt="Prototype: Not now, Instagram">
+      <img src="case/img/f13_blockscreen.webp" alt="Prototype block screen: Not now, Instagram">
     </div>
   </section>
 
   <section class="sec" id="compare">
-    <div class="eyebrow"><i>10</i>Before vs after</div>
-    <h2>What changed, at a glance.</h2>
+    <div class="eyebrow"><i>10</i>Before and after</div>
+    <h2>What changed.</h2>
     <table class="ba reveal">
       <tr><th>Area</th><th>Current</th><th>Redesign</th></tr>
-      <tr><td>Time to first block</td><td>5+ minutes, at the very end</td><td>About a minute</td></tr>
-      <tr><td>Permissions</td><td>5 asks, notifications twice, before any value</td><td>None in onboarding; just-in-time at the first real session</td></tr>
-      <tr><td>Questions</td><td>11, incl. marketing source and birth year</td><td>6, each used later in the flow</td></tr>
-      <tr><td>Exam picker</td><td>Categories + search + long list</td><td>4 popular exams + "Other exam"</td></tr>
+      <tr><td>First blocked app</td><td>After 5+ minutes</td><td>After about a minute</td></tr>
+      <tr><td>Permissions</td><td>5 asks, notifications twice, before any value</td><td>None in onboarding. Asked during the first real session.</td></tr>
+      <tr><td>Questions</td><td>11, including marketing source and birth year</td><td>6, each used later in the flow</td></tr>
+      <tr><td>Exam picker</td><td>Categories, search and a long list</td><td>4 popular exams and "Other exam"</td></tr>
       <tr><td>Story tone</td><td>Competition and guilt</td><td>The student's own numbers, then how Regain helps</td></tr>
       <tr><td>Sign-in</td><td>Before there's anything to save</td><td>After onboarding</td></tr>
-      <tr><td>Ending</td><td>Offers, then setup</td><td>A personal plan summary; no paywall in onboarding</td></tr>
-      <tr><td>Brand</td><td>Dark, lime, Rega</td><td>Kept, with Rega reading, glancing and cheering</td></tr>
+      <tr><td>Ending</td><td>Offers, then setup</td><td>A plan summary. No paywall in onboarding.</td></tr>
+      <tr><td>Brand</td><td>Dark theme, lime, Rega</td><td>Kept</td></tr>
     </table>
   </section>
 
   <section class="sec" id="testing">
     <div class="eyebrow"><i>11</i>Testing plan</div>
-    <h2>How I'd validate it.</h2>
-    <p class="intro">4–6 first-time users across both personas. Each does the current onboarding and the prototype (order swapped for half), thinking aloud, about 20 minutes each.</p>
+    <h2>How I would test it.</h2>
+    <p class="intro">4 to 6 first-time users, covering both personas. Each tries the current onboarding and the prototype, in swapped order for half of them, and thinks aloud. About 20 minutes each.</p>
     <div class="two reveal">
-      <div class="box"><h4>Tasks</h4><ol><li>“You just installed Regain. Set it up so Instagram is blocked while you study.”</li><li>“Make sure Regain helps you at your study time.”</li><li>“In your own words, what does Regain do?”</li></ol></div>
-      <div class="box"><h4>What to measure</h4><ul><li>Time to first block (target: about a minute)</li><li>Steps where they hesitate for 5+ seconds</li><li>Permission grant rate at the first real session</li><li>How the setup made them feel (1–5)</li><li>“Would you keep this app after today?”</li></ul></div>
+      <div class="box"><h4>Tasks</h4><ol><li>"You just installed Regain. Set it up so Instagram is blocked while you study."</li><li>"Make sure Regain helps you at your usual study time."</li><li>"In your own words, what does Regain do?"</li></ol></div>
+      <div class="box"><h4>What to measure</h4><ul><li>Time to the first blocked app (target: about a minute)</li><li>Screens where they pause for 5+ seconds</li><li>How many grant permissions in the first real session</li><li>How the setup made them feel, from 1 to 5</li><li>"Would you keep this app after today?"</li></ul></div>
     </div>
   </section>
 
   <section class="sec" id="learnings">
     <div class="eyebrow"><i>12</i>Learnings</div>
-    <h2>What I'd take into the next project.</h2>
+    <h2>What I'm taking away.</h2>
     <div class="two reveal">
-      <div class="box"><h4>What I learned</h4><ul><li>Data should look like what it means. 46 random dots said nothing; "1 Jan to 15 Feb" said everything.</li><li>Motion should calm, not compete. The pop-up wall was accurate and still wrong.</li><li>Every question has to earn its place by being used later.</li><li>Building in code made the motion honest: I could feel what was too slow or too busy.</li></ul></div>
-      <div class="box"><h4>What I'd do next</h4><ul><li>Run the test plan with 4–6 students and fill in real numbers.</li><li>Confirm with Regain's developers which app-listing APIs need no runtime permission.</li><li>A/B test V1 against V2 (personal plan) on day-7 retention.</li><li>Design the just-in-time permission moment at the first real session.</li></ul></div>
+      <div class="box"><h4>What I learned</h4><ul><li>Data should look like what it means. 46 scattered dots said nothing; "1 Jan to 15 Feb" said it all.</li><li>Motion should calm people down, not compete for attention.</li><li>Every question has to earn its place by being used later.</li><li>With AI, making options is cheap. The real work is judging them and deciding what to cut.</li></ul></div>
+      <div class="box"><h4>What I'd do next</h4><ul><li>Run the test plan and replace my estimates with real numbers.</li><li>Check with Regain's developers which data the app can read without a permission.</li><li>Compare V1 and V2 on how many users are still active after 7 days.</li><li>Design the permission moment in the first real session.</li></ul></div>
     </div>
   </section>
 
@@ -545,11 +568,10 @@
 
 <footer>
   <a class="brand" href="#top"><svg><use href="#logo"/></svg>Regain</a>
-  <span>Onboarding redesign · UX case study</span>
+  <span>Onboarding redesign, designed by Kavita</span>
   <span class="sp"></span>
   <a class="pill p" href="prototype/index.html">▶ Prototype</a>
   <a class="pill" href="wireframes/index.html">Wireframes</a>
-  <a class="pill" href="wireframes/evolution.html">Evolution</a>
 </footer>
 
 <script>
@@ -621,13 +643,13 @@ document.getElementById('artRohan').innerHTML=`<svg viewBox="0 0 400 200" preser
 </svg>`;
 
 const P=[
-  {t:'8:00 PM · Kota',d:'Rohan sits down to study. His phone buzzes.',svg:`<rect width="280" height="190" fill="#151319"/>${win(196,30)}${lamp(26,86)}${person(140,96,1,{...ROHAN,down:true,mouth:'flat'})}${desk}${openBook(110,152)}${phone(200,158,22,13,`<circle cx="11" cy="6.5" r="3" fill="#FF6B57"/>`,3)}${bubble(172,124,'BGMI · squad waiting',100)}${caption('THE PULL')}`},
-  {t:'8:40 PM',d:'“Just one reel” turned into forty minutes. Again.',svg:`<rect width="280" height="190" fill="#151319"/>${win(196,30)}${clock(52,70,'8:40')}${person(140,96,1,{...ROHAN,look:-3,mouth:'flat'})}${desk}${openBook(40,152)}${phone(150,112,26,44,`${ig(6,8,14)}<rect x="5" y="28" width="16" height="3" rx="1.5" fill="#555"/>`,4)}${caption('THE LOOP')}`},
-  {t:'Next morning',d:'A friend’s story shows Regain. He installs it, not sure what it does.',svg:`<rect width="280" height="190" fill="#141a14"/>${person(80,100,1,{...ROHAN,look:3})}${phone(150,34,80,148,`<rect x="22" y="30" width="36" height="36" rx="9" fill="#141416"/><path d="M28 36H52Q53 36 52.5 38Q50 44 40 48Q30 44 27.5 38Q27 36 28 36Z" fill="#86D94A"/><path d="M28 60H52Q53 60 52.5 58Q50 52 40 48Q30 52 27.5 58Q27 60 28 60Z" fill="#86D94A"/><text x="40" y="84" text-anchor="middle" font-size="10" fill="#fff" font-family="system-ui" font-weight="700">Regain</text><rect x="16" y="104" width="48" height="16" rx="8" fill="#86D94A"/><text x="40" y="115" text-anchor="middle" font-size="8" fill="#14240A" font-family="system-ui" font-weight="800">Install</text>`,12)}${caption('THE INSTALL')}`},
+  {t:'8:00 PM, Kota',d:'Rohan sits down to study. His phone buzzes.',svg:`<rect width="280" height="190" fill="#151319"/>${win(196,30)}${lamp(26,86)}${person(140,96,1,{...ROHAN,down:true,mouth:'flat'})}${desk}${openBook(110,152)}${phone(200,158,22,13,`<circle cx="11" cy="6.5" r="3" fill="#FF6B57"/>`,3)}${bubble(172,124,'BGMI · squad waiting',100)}${caption('THE PULL')}`},
+  {t:'8:40 PM',d:'One reel turned into forty minutes. Again.',svg:`<rect width="280" height="190" fill="#151319"/>${win(196,30)}${clock(52,70,'8:40')}${person(140,96,1,{...ROHAN,look:-3,mouth:'flat'})}${desk}${openBook(40,152)}${phone(150,112,26,44,`${ig(6,8,14)}<rect x="5" y="28" width="16" height="3" rx="1.5" fill="#555"/>`,4)}${caption('THE LOOP')}`},
+  {t:'Next morning',d:'A friend mentions Regain. He installs it, not sure what it does.',svg:`<rect width="280" height="190" fill="#141a14"/>${person(80,100,1,{...ROHAN,look:3})}${phone(150,34,80,148,`<rect x="22" y="30" width="36" height="36" rx="9" fill="#141416"/><path d="M28 36H52Q53 36 52.5 38Q50 44 40 48Q30 44 27.5 38Q27 36 28 36Z" fill="#86D94A"/><path d="M28 60H52Q53 60 52.5 58Q50 52 40 48Q30 52 27.5 58Q27 60 28 60Z" fill="#86D94A"/><text x="40" y="84" text-anchor="middle" font-size="10" fill="#fff" font-family="system-ui" font-weight="700">Regain</text><rect x="16" y="104" width="48" height="16" rx="8" fill="#86D94A"/><text x="40" y="115" text-anchor="middle" font-size="8" fill="#14240A" font-family="system-ui" font-weight="800">Install</text>`,12)}${caption('THE INSTALL')}`},
   {t:'One minute later',d:'He sees 46 days lost a year, then tries Instagram. Blocked.',hi:true,svg:`<rect width="280" height="190" fill="#121a10"/>${person(70,100,1,{...ROHAN,mouth:'o'})}${phone(140,30,96,152,`${ig(36,18,24)}${rega(48,76,.6,{})}<text x="48" y="122" text-anchor="middle" font-size="9.5" fill="#fff" font-family="system-ui" font-weight="800">Not now, Instagram.</text><rect x="18" y="130" width="60" height="14" rx="7" fill="#f5f5f7"/><text x="48" y="140" text-anchor="middle" font-size="7.5" fill="#111" font-family="system-ui" font-weight="700">Back to study</text>`,12)}${caption('THE AHA')}`},
-  {t:'Every night · 8 PM',d:'His phone stays quiet. The books stay open.',svg:`<rect width="280" height="190" fill="#14131b"/>${win(196,30)}${lamp(26,86)}${person(140,96,1,{...ROHAN,down:true})}${desk}${openBook(110,152)}${phone(40,160,24,12,`<rect x="8" y="2" width="8" height="8" rx="2" fill="#86D94A"/>`,3)}${rega(232,124,.5,{book:true,down:true})}${caption('THE HABIT')}`},
+  {t:'Every night, 8 PM',d:'His phone stays quiet. The books stay open.',svg:`<rect width="280" height="190" fill="#14131b"/>${win(196,30)}${lamp(26,86)}${person(140,96,1,{...ROHAN,down:true})}${desk}${openBook(110,152)}${phone(40,160,24,12,`<rect x="8" y="2" width="8" height="8" rx="2" fill="#86D94A"/>`,3)}${rega(232,124,.5,{book:true,down:true})}${caption('THE HABIT')}`},
 ];
-document.getElementById('board').innerHTML=P.map(p=>`<div class="panel reveal ${p.hi?'hi':''}"><svg viewBox="0 0 280 190" role="img" aria-label="${p.d}">${p.svg}</svg><p><b>${p.t}</b>${p.d}</p></div>`).join('')+`<div class="panel reveal" style="padding:20px 18px;background:#14200d;border-color:#2f4a1d"><p style="padding:0;color:#cfe8bd"><b style="color:#86D94A">So the flow must</b>Show his own numbers in the first minute · let him feel a block before any permission · end with a plan he can keep every night.</p></div>`;
+document.getElementById('board').innerHTML=P.map(p=>`<div class="panel reveal ${p.hi?'hi':''}"><svg viewBox="0 0 280 190" role="img" aria-label="${p.d}">${p.svg}</svg><p><b>${p.t}</b>${p.d}</p></div>`).join('')+`<div class="panel reveal" style="padding:20px 18px;background:#14200d;border-color:#2f4a1d"><p style="padding:0;color:#cfe8bd"><b style="color:#86D94A">So the flow must</b>Show his own numbers in the first minute, let him feel a block before any permission, and end with a plan he can keep.</p></div>`;
 
 /* ---------- top bar, scrollspy, reveal ---------- */
 const bar=document.getElementById('bar');
