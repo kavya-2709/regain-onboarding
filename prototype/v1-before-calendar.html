@@ -1,0 +1,1151 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Regain onboarding — hi-fi prototype (V1)</title>
+<style>
+:root{
+  --bg:#0B0B0C; --card:#19191B; --card2:#222225; --line:#2C2C30;
+  --text:#F5F5F7; --mute:#A1A1A6; --dim:#6C6C70;
+  --lime:#86D94A; --lime-soft:rgba(134,217,74,.12); --lime-ink:#14240A;
+  --ease:cubic-bezier(.2,.8,.2,1); --spring:cubic-bezier(.34,1.56,.64,1);
+}
+*{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
+html,body{height:100%}
+body{background:#050506;color:var(--text);font-family:"Inter","SF Pro Display",system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;display:flex;align-items:center;justify-content:center;gap:48px;overflow:hidden}
+button{font:inherit;color:inherit;background:none;border:0;cursor:pointer}
+
+/* ---------- stage ---------- */
+.stage{width:390px;height:844px;flex:0 0 auto;transform-origin:center}
+.phone{width:390px;height:844px;border-radius:52px;background:var(--bg);position:relative;overflow:hidden;box-shadow:0 0 0 10px #1c1c1e,0 0 0 11px #333,0 40px 120px rgba(0,0,0,.6)}
+.status{position:absolute;top:0;left:0;right:0;height:48px;display:flex;align-items:center;justify-content:space-between;padding:6px 30px 0;font-size:15px;font-weight:600;z-index:50;pointer-events:none}
+.status .r{display:flex;gap:6px;align-items:center}
+.status .r i{display:block;background:var(--text);border-radius:2px}
+.island{position:absolute;top:11px;left:50%;width:120px;height:34px;border-radius:20px;background:#000;transform:translateX(-50%);z-index:51}
+
+/* ---------- panel ---------- */
+.panel{width:300px;color:var(--mute);font-size:13px;line-height:1.5}
+.panel h1{color:var(--text);font-size:20px;letter-spacing:-.01em}
+.panel .tag{display:inline-block;margin-top:6px;font-size:11px;font-weight:700;color:var(--lime);letter-spacing:.08em;text-transform:uppercase}
+.panel ol{list-style:none;margin-top:20px;display:flex;flex-direction:column;gap:2px}
+.panel li button{width:100%;text-align:left;padding:7px 10px;border-radius:10px;color:var(--mute);font-size:13px;display:flex;gap:10px}
+.panel li button span{color:var(--dim);width:18px}
+.panel li button:hover{background:#151517;color:var(--text)}
+.panel li.on button{background:#18200f;color:var(--text)}
+.panel li.on button span{color:var(--lime)}
+.panel .why{margin-top:18px;padding:12px 14px;border:1px solid #222;border-radius:14px;min-height:96px}
+.panel .why b{display:block;color:var(--text);margin-bottom:4px}
+.panel .restart{margin-top:14px;font-size:12px;color:var(--mute);text-decoration:underline}
+@media (max-width:820px){.panel{display:none}body{gap:0}}
+
+/* ---------- screens ---------- */
+.screen{position:absolute;inset:0;padding:64px 22px 34px;display:flex;flex-direction:column;opacity:0;pointer-events:none;transform:translateX(28px);transition:opacity .38s var(--ease),transform .5s var(--ease)}
+.screen.active{opacity:1;pointer-events:auto;transform:none}
+.screen.leave{opacity:0;transform:translateX(-28px)}
+.grow{flex:1}
+.center{display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center}
+
+.progress{display:flex;gap:6px;margin:4px 0 26px}
+.progress i{flex:1;height:5px;border-radius:5px;background:#2A2A2E;overflow:hidden;position:relative}
+.progress i::after{content:"";position:absolute;inset:0;background:var(--text);transform:scaleX(var(--p,0));transform-origin:left;transition:transform .6s var(--ease)}
+
+.say{display:flex;gap:12px;align-items:flex-start;margin-bottom:24px}
+.avatar{width:58px;height:58px;border-radius:50%;background:#141414;border:1px solid #2a2a2a;flex:0 0 auto;display:flex;align-items:flex-end;justify-content:center;overflow:hidden}
+.avatar svg{width:56px;height:56px;margin-bottom:-4px}
+.bubble{background:var(--card2);border-radius:20px;padding:15px 18px;font-size:18px;line-height:1.4;position:relative;letter-spacing:-.005em}
+.bubble::before{content:"";position:absolute;left:-7px;top:22px;width:14px;height:14px;background:var(--card2);transform:rotate(45deg);border-radius:2px}
+.bubble em{font-style:normal;color:var(--lime)}
+
+.opts{display:flex;flex-direction:column;gap:10px}
+.opt{display:flex;align-items:center;justify-content:space-between;gap:12px;background:var(--card);border:1.5px solid transparent;border-radius:18px;padding:19px 20px;font-size:17px;font-weight:500;text-align:left;transition:background .2s,border-color .2s,transform .15s}
+.opt:active{transform:scale(.98)}
+.opt .mark{width:22px;height:22px;border-radius:50%;border:2px solid #4A4A4F;flex:0 0 auto;position:relative;transition:all .25s var(--spring)}
+.opt.sq .mark{border-radius:7px}
+.opt.sel{background:var(--lime-soft);border-color:var(--lime)}
+.opt.sel .mark{background:var(--lime);border-color:var(--lime)}
+.opt.sel .mark::after{content:"";position:absolute;left:6px;top:2px;width:6px;height:11px;border:solid var(--lime-ink);border-width:0 2.5px 2.5px 0;transform:rotate(45deg)}
+.opt .lead{display:flex;align-items:center;gap:12px}
+.opt .minis{display:flex}
+.opt .minis .appicon{width:24px;height:24px;border-radius:7px;margin-left:-6px;box-shadow:0 0 0 2px var(--card)}
+.opt .minis .appicon:first-child{margin-left:0}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.grid2 .opt{justify-content:center;padding:24px 0;font-size:19px;font-weight:700}
+.grid2 .opt .mark{display:none}
+.grid2 .wide{grid-column:1/-1;padding:20px 0;font-size:17px;font-weight:600}
+.hint{font-size:13px;color:var(--mute);margin:-12px 0 14px 70px}
+.foot{font-size:13px;color:var(--dim);text-align:center;margin-top:16px}
+
+.cta{background:var(--text);color:#0B0B0C;border-radius:999px;padding:19px;font-size:17px;font-weight:700;text-align:center;transition:transform .15s,opacity .25s,background .25s}
+.cta:active{transform:scale(.97)}
+.cta[disabled]{background:#2A2A2E;color:#6C6C70;pointer-events:none}
+.link{display:block;margin:14px auto 0;font-size:14px;color:var(--mute)}
+
+/* ---------- welcome ---------- */
+#welcome{background:radial-gradient(120% 70% at 50% 38%,#16240c 0%,var(--bg) 62%)}
+#welcome .hero svg{width:210px;height:228px}
+#welcome h2{font-size:38px;line-height:1.08;letter-spacing:-.02em;margin-top:22px}
+#welcome h2 span{color:var(--lime)}
+#welcome p{color:var(--mute);font-size:17px;margin-top:12px;max-width:290px}
+.proofline{font-size:13px;color:var(--dim);text-align:center;margin-top:16px}
+
+/* ---------- story ---------- */
+.story{padding-top:64px}
+.storytop{display:flex;align-items:center;gap:14px;margin-bottom:10px}
+.storytop .progress{flex:1;margin:0}
+.skip{font-size:14px;color:var(--mute)}
+.scene{height:360px;position:relative;margin:6px 0 18px}
+.story h3{font-size:28px;line-height:1.15;letter-spacing:-.015em}
+.story h3 em{font-style:normal;color:var(--lime)}
+.story p{color:var(--mute);font-size:17px;line-height:1.45;margin-top:10px}
+.chips{display:flex;gap:8px;flex-wrap:wrap;margin-top:16px}
+.chip{font-size:13px;color:var(--mute);border:1px solid var(--line);border-radius:999px;padding:6px 12px}
+.dots{display:flex;gap:6px;justify-content:center;margin-bottom:18px}
+.dots i{width:7px;height:7px;border-radius:7px;background:#3A3A3E;transition:width .3s var(--ease),background .3s}
+.dots i.on{width:22px;background:var(--text)}
+
+.clock{position:absolute;left:50%;top:50%;width:150px;height:150px;margin:-75px 0 0 -75px}
+.clock .face{fill:#141416;stroke:#3A3A3E;stroke-width:3;transition:stroke .6s,fill .6s}
+.clock .hand{stroke:var(--text);stroke-width:4;stroke-linecap:round;transform-origin:75px 75px}
+.clock .hand.m{animation:spin 1.4s linear infinite}
+.clock .hand.h{animation:spin 8s linear infinite}
+@keyframes spin{to{transform:rotate(360deg)}}
+.clock.calm .hand.m{animation-duration:12s}.clock.calm .hand.h{animation-duration:60s}
+.clock.calm .face{stroke:var(--lime);fill:#13200b}
+.orb{position:absolute;width:64px;height:64px;transition:transform .8s var(--spring),filter .5s,opacity .5s}
+.orb .appicon{width:64px;height:64px;border-radius:18px}
+.orb .lock{position:absolute;right:-8px;top:-8px;width:28px;height:28px;border-radius:9px;background:var(--lime);display:flex;align-items:center;justify-content:center;transform:scale(0);transition:transform .45s var(--spring);box-shadow:0 0 0 3px var(--bg)}
+.orb .lock svg{width:14px;height:14px}
+.orb.locked .lock{transform:scale(1)}
+.orb.locked .appicon{filter:grayscale(.85) brightness(.6)}
+.tug{position:absolute;left:50%;top:50%;height:2px;transform-origin:left center;background:repeating-linear-gradient(90deg,#4a4a4f 0 6px,transparent 6px 11px);opacity:.8;transition:opacity .5s}
+.scene .tugging .orb{animation:tug 1.1s ease-in-out infinite alternate}
+@keyframes tug{to{translate:var(--tx) var(--ty)}}
+.shield{position:absolute;left:50%;top:50%;width:200px;height:200px;margin:-100px 0 0 -100px}
+.shield circle{fill:none;stroke:var(--lime);stroke-width:3;stroke-dasharray:629;stroke-dashoffset:629;transition:stroke-dashoffset 1.1s var(--ease)}
+.shield.on circle{stroke-dashoffset:0}
+.shield .glow{position:absolute;inset:20px;border-radius:50%;background:radial-gradient(circle,rgba(134,217,74,.18),transparent 70%);opacity:0;transition:opacity .8s}
+.shield.on .glow{opacity:1}
+.scene .mascot{position:absolute;left:50%;top:50%;width:130px;height:142px;margin:-71px 0 0 -65px}
+
+/* ---------- app icons ---------- */
+.appicon{position:relative;display:flex;align-items:center;justify-content:center;border-radius:16px;color:#fff;font-weight:800;overflow:hidden}
+.appicon svg{width:58%;height:58%}
+.ic-ig{background:radial-gradient(circle at 30% 107%,#fdf497 0%,#fdf497 5%,#fd5949 45%,#d6249f 60%,#285AEB 90%)}
+.ic-yt{background:#FF0033}
+.ic-bgmi{background:linear-gradient(140deg,#F9D423,#E65C00)}
+.ic-snap{background:#FFFC00}
+.ic-x{background:#000;border:1px solid #333}
+.ic-reddit{background:#FF4500}
+.ic-fb{background:#1877F2}
+.ic-netflix{background:#000;border:1px solid #333}
+.ic-ff{background:linear-gradient(140deg,#ff9a3c,#c22d1c)}
+.ic-wa{background:#25D366}
+
+/* ---------- app picker ---------- */
+.apps{display:grid;grid-template-columns:repeat(4,1fr);gap:18px 10px;margin-top:4px}
+.app{display:flex;flex-direction:column;align-items:center;gap:7px;font-size:12px;color:var(--mute);position:relative}
+.app .appicon{width:62px;height:62px;border-radius:18px;transition:transform .25s var(--spring),filter .25s}
+.app .tick{position:absolute;top:-6px;right:4px;width:24px;height:24px;border-radius:50%;background:var(--lime);box-shadow:0 0 0 3px var(--bg);transform:scale(0);transition:transform .3s var(--spring)}
+.app .tick::after{content:"";position:absolute;left:8px;top:4px;width:6px;height:11px;border:solid var(--lime-ink);border-width:0 2.5px 2.5px 0;transform:rotate(45deg)}
+.app.sel .tick{transform:scale(1)}
+.app.sel{color:var(--text)}
+.app:not(.sel) .appicon{filter:saturate(.35) brightness(.75)}
+.app:active .appicon{transform:scale(.92)}
+.tray{margin-top:auto;border:1.5px dashed #3A3A3E;border-radius:20px;padding:12px 14px;display:flex;align-items:center;gap:8px;min-height:64px;transition:border-color .3s,background .3s}
+.tray.bump{animation:bump .4s var(--spring)}
+@keyframes bump{40%{transform:scale(1.03)}}
+.tray .appicon{width:36px;height:36px;border-radius:11px;animation:popin .35s var(--spring)}
+@keyframes popin{from{transform:scale(.3);opacity:0}}
+.tray .lbl{margin-left:auto;font-size:13px;color:var(--mute);display:flex;align-items:center;gap:6px}
+.tray .lbl svg{width:14px;height:14px}
+.flyer{position:fixed;z-index:999;pointer-events:none;border-radius:18px}
+
+/* ---------- permissions ---------- */
+.perm{display:flex;align-items:center;gap:14px;background:var(--card);border:1.5px solid transparent;border-radius:20px;padding:18px;margin-bottom:10px;transition:border-color .3s,background .3s}
+.perm.now{border-color:#3A3A3E}
+.perm .n{width:32px;height:32px;border-radius:50%;background:#2A2A2E;display:flex;align-items:center;justify-content:center;font-weight:700;font-size:15px;flex:0 0 auto;transition:background .3s,transform .4s var(--spring)}
+.perm.done .n{background:var(--lime);color:var(--lime-ink)}
+.perm.done .n{transform:rotate(360deg)}
+.perm b{display:block;font-size:16px;font-weight:600}
+.perm span{display:block;font-size:13px;color:var(--mute);margin-top:2px}
+.perm .st{margin-left:auto;font-size:12px;color:var(--dim);flex:0 0 auto}
+.perm.done .st{color:var(--lime)}
+.safe{font-size:13px;color:var(--mute);display:flex;gap:8px;align-items:flex-start;margin-top:6px;padding:0 4px}
+.safe svg{width:16px;height:16px;flex:0 0 auto;margin-top:2px}
+
+/* fake Android settings */
+.settings{position:absolute;inset:0;background:#121212;z-index:40;padding:60px 0 0;transform:translateY(100%);transition:transform .45s var(--ease)}
+.settings.on{transform:none}
+.settings .hd{display:flex;align-items:center;gap:18px;padding:12px 20px 22px;font-size:22px}
+.settings .hd svg{width:22px;height:22px}
+.settings .sub{font-size:13px;color:#9a9a9a;padding:0 20px 14px}
+.settings .rowx{display:flex;align-items:center;gap:16px;padding:14px 20px;font-size:16px;color:#ddd}
+.settings .rowx .appicon{width:40px;height:40px;border-radius:12px}
+.settings .rowx small{display:block;font-size:12px;color:#888}
+.settings .rowx.target{background:#1e2a16;animation:hl 1.6s ease-in-out infinite}
+@keyframes hl{50%{background:#263a1a}}
+.sw{margin-left:auto;width:46px;height:28px;border-radius:999px;background:#3a3a3a;position:relative;transition:background .25s}
+.sw::after{content:"";position:absolute;left:4px;top:4px;width:20px;height:20px;border-radius:50%;background:#bbb;transition:transform .25s var(--spring),background .25s}
+.sw.on{background:var(--lime)}
+.sw.on::after{transform:translateX(18px);background:#fff}
+.settings .note{position:absolute;left:20px;right:20px;bottom:40px;background:#1f1f1f;border-radius:14px;padding:12px 14px;font-size:13px;color:#bbb;display:flex;gap:10px;align-items:center}
+.settings .note .avatar{width:40px;height:40px}
+.settings .note .avatar svg{width:38px;height:38px}
+
+/* ---------- focus ---------- */
+#focus{background:radial-gradient(120% 60% at 50% 30%,#12200b,var(--bg) 65%)}
+.ring{position:relative;width:270px;height:270px;margin:0 auto}
+.ring svg{width:100%;height:100%;transform:rotate(-90deg)}
+.ring .bg{fill:none;stroke:#222;stroke-width:10}
+.ring .fg{fill:none;stroke:var(--lime);stroke-width:10;stroke-linecap:round;stroke-dasharray:817;stroke-dashoffset:0;transition:stroke-dashoffset 1s linear}
+.ring .in{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px}
+.ring .in small{color:var(--mute);font-size:14px}
+.ring .in b{font-size:58px;font-weight:700;letter-spacing:-.02em;font-variant-numeric:tabular-nums}
+.blockedrow{display:flex;justify-content:center;gap:8px;margin-top:22px}
+.blockedrow .appicon{width:34px;height:34px;border-radius:10px;filter:grayscale(.8) brightness(.6)}
+.focusmsg{text-align:center;color:var(--mute);font-size:15px;margin-top:10px}
+.focusmascot{width:110px;height:120px;margin:22px auto 0}
+
+.sheet{position:absolute;left:0;right:0;bottom:0;background:#18181A;border-radius:30px 30px 0 0;padding:14px 22px 34px;z-index:30;transform:translateY(105%);transition:transform .55s var(--ease);text-align:center}
+.sheet.on{transform:none}
+.sheet .grab{width:40px;height:5px;border-radius:5px;background:#3A3A3E;margin:0 auto 14px}
+.sheet .art{position:relative;width:200px;height:170px;margin:0 auto}
+.sheet .art svg.rega{position:absolute;left:10px;bottom:0;width:130px;height:142px}
+.sheet .art .appicon{position:absolute;right:16px;bottom:22px;width:64px;height:64px;border-radius:18px;animation:wiggle 1.8s ease-in-out infinite}
+@keyframes wiggle{0%,80%,100%{transform:rotate(0)}85%{transform:rotate(-8deg)}90%{transform:rotate(8deg)}95%{transform:rotate(-4deg)}}
+.sheet h4{font-size:24px;margin-top:6px}
+.sheet p{color:var(--mute);font-size:16px;margin:6px 0 20px}
+
+.iglaunch{position:absolute;inset:0;z-index:60;background:radial-gradient(circle at 30% 107%,#fdf497 0%,#fd5949 45%,#d6249f 60%,#285AEB 90%);clip-path:circle(0% at 50% 80%);transition:clip-path .45s var(--ease);display:flex;align-items:center;justify-content:center}
+.iglaunch.on{clip-path:circle(150% at 50% 80%)}
+.iglaunch svg{width:90px;height:90px}
+.blockscr{position:absolute;inset:0;z-index:61;background:#0B0B0C;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:40px 28px;transform:translateY(100%);transition:transform .5s var(--ease)}
+.blockscr.on{transform:none}
+.blockscr svg.rega{width:170px;height:186px}
+.blockscr h4{font-size:30px;letter-spacing:-.015em;margin-top:18px}
+.blockscr p{color:var(--mute);font-size:17px;margin-top:8px}
+.blockscr .pill{display:flex;align-items:center;gap:10px;background:#1A1A1C;border-radius:999px;padding:8px 14px 8px 8px;margin-top:22px;font-size:14px;color:var(--mute)}
+.blockscr .pill .appicon{width:30px;height:30px;border-radius:9px;filter:grayscale(.8) brightness(.7)}
+.blockscr .cta{align-self:stretch;margin-top:auto}
+
+/* ---------- done / schedule ---------- */
+#done{background:radial-gradient(110% 60% at 50% 30%,#16240c,var(--bg) 65%)}
+#done .hero svg{width:170px;height:186px}
+#done h2{font-size:32px;line-height:1.1;letter-spacing:-.02em;margin-top:16px}
+#done p{color:var(--mute);font-size:16px;margin-top:8px}
+.spark{position:absolute;width:8px;height:8px;border-radius:2px;background:var(--lime);opacity:0}
+.go .spark{animation:spark 1.1s var(--ease) forwards}
+@keyframes spark{0%{opacity:1;transform:translate(0,0) rotate(0)}100%{opacity:0;transform:translate(var(--x),var(--y)) rotate(200deg)}}
+.tod{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.tod .opt{flex-direction:column;align-items:flex-start;gap:6px;padding:16px}
+.tod .opt .mark{display:none}
+.tod .opt .ti{font-size:22px}
+.tod .opt small{font-size:13px;color:var(--mute);font-weight:400}
+.android{position:absolute;left:22px;right:22px;top:50%;transform:translate(0,-40%) scale(.96);opacity:0;pointer-events:none;background:#2A2A2C;border-radius:26px;padding:22px;z-index:45;transition:all .3s var(--ease);text-align:center}
+.android.on{opacity:1;transform:translate(0,-50%);pointer-events:auto}
+.android h5{font-size:18px;font-weight:500;line-height:1.35;margin:10px 0 18px}
+.android .b{display:block;width:100%;padding:13px;border-radius:999px;font-size:15px;color:#c6e8a8}
+.android .b.p{background:#3b4a2e}
+.scrim{position:absolute;inset:0;background:rgba(0,0,0,.6);z-index:44;opacity:0;pointer-events:none;transition:opacity .3s}
+.scrim.on{opacity:1;pointer-events:auto}
+
+/* ---------- story v2: math, busy mind, block ---------- */
+.math{height:400px;position:relative;margin:4px 0 14px}
+.calc{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:18px;transition:opacity .4s,transform .5s var(--ease)}
+.calc.off{opacity:0;transform:scale(.9)}
+.calc .rw{position:relative;width:150px;height:150px}
+.calc svg{width:150px;height:150px;transform:rotate(-90deg)}
+.calc .bg{fill:none;stroke:#222;stroke-width:8}
+.calc .fg{fill:none;stroke:var(--lime);stroke-width:8;stroke-linecap:round;stroke-dasharray:408;stroke-dashoffset:408}
+.calc .pct{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font-size:30px;font-weight:700;font-variant-numeric:tabular-nums}
+.calc .lbl{font-size:18px;color:var(--mute)}
+.reveal{position:absolute;inset:0;opacity:0;transform:translateY(14px);transition:opacity .5s,transform .6s var(--ease);display:flex;flex-direction:column;align-items:center}
+.reveal.on{opacity:1;transform:none}
+.reveal .big{font-size:86px;font-weight:800;letter-spacing:-.04em;line-height:1;color:#FF6B57;font-variant-numeric:tabular-nums;margin-top:6px}
+.reveal .big small{font-size:30px;font-weight:700;letter-spacing:-.01em;margin-left:6px}
+.reveal .per{font-size:15px;color:var(--mute);margin-top:6px}
+.year{display:grid;grid-template-columns:repeat(25,8px);gap:4px;margin-top:22px}
+.year i{width:8px;height:8px;border-radius:2px;background:#232327;transition:background .25s,transform .3s var(--spring)}
+.year i.lost{background:#FF6B57;transform:scale(1.2)}
+.ylegend{display:flex;gap:16px;margin-top:12px;font-size:12px;color:var(--dim)}
+.ylegend span::before{content:"";display:inline-block;width:8px;height:8px;border-radius:2px;margin-right:6px;background:#232327}
+.ylegend span.l::before{background:#FF6B57}
+/* ---- ping scene (story 2 + 3) ---- */
+.ping{position:absolute;inset:0}
+.ping .stack{position:absolute;left:14px;right:14px;top:2px;height:96px}
+.ncard{position:absolute;left:0;right:0;top:0;display:flex;gap:11px;align-items:center;background:rgba(42,42,46,.97);border:1px solid #36363b;border-radius:18px;padding:11px 12px;transform-origin:50% 0;opacity:0;transform:translateY(-26px) scale(.96);transition:transform .6s var(--spring),opacity .4s}
+.ncard .appicon{width:34px;height:34px;border-radius:10px;flex:0 0 auto}
+.ncard>div{min-width:0;flex:1}
+.ncard b{display:block;font-size:13px;color:#fff;font-weight:600}
+.ncard span{display:block;font-size:12.5px;color:#B5B5BA;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;margin-top:1px}
+.ncard .t{position:absolute;right:12px;top:10px;font-size:11px;color:#7a7a80}
+.ncard[data-d="0"]{opacity:1;transform:none}
+.ncard[data-d="1"]{opacity:.5;transform:translateY(11px) scale(.94)}
+.ncard[data-d="2"]{opacity:.22;transform:translateY(21px) scale(.88)}
+.ncard[data-d="3"]{opacity:0;transform:translateY(27px) scale(.82)}
+.ncard.tuck{opacity:0!important;transform:translateY(250px) scale(.25)!important;transition:transform .65s cubic-bezier(.55,0,.35,1),opacity .4s .25s}
+.ping.instant .ncard,.ping.instant .think{transition:none!important}
+.ping .count{position:absolute;left:0;right:0;top:96px;text-align:center;font-size:12.5px;color:var(--dim);opacity:0;transition:opacity .5s}
+.ping .count.on{opacity:1}
+.ping .halo{position:absolute;left:50%;top:118px;width:200px;height:200px;margin-left:-100px;border-radius:50%;background:radial-gradient(circle,rgba(134,217,74,.17),transparent 68%);opacity:0;transition:opacity 1s}
+.ping .halo.on{opacity:1}
+.scene .ping .mascot{position:absolute;left:50%;top:146px;width:130px;height:142px;margin:0 0 0 -65px}
+.think{position:absolute;left:calc(50% + 48px);top:128px;width:80px;height:70px;pointer-events:none}
+.think i,.think .tb{position:absolute;background:#2A2A2E;border:1px solid #38383d;border-radius:50%;opacity:0;transform:scale(.4);transition:transform .45s var(--spring),opacity .3s}
+.think i:nth-child(1){width:7px;height:7px;left:0;top:52px}
+.think i:nth-child(2){width:11px;height:11px;left:8px;top:38px;transition-delay:.06s}
+.think .tb{width:48px;height:48px;left:20px;top:0;display:flex;align-items:center;justify-content:center;transition-delay:.12s}
+.think .tb .appicon{width:28px;height:28px;border-radius:8px}
+.think.on i,.think.on .tb{opacity:1;transform:none}
+.held{position:absolute;left:50%;bottom:2px;display:flex;align-items:center;gap:10px;padding:9px 14px 9px 9px;border-radius:18px;background:#141416;border:1.5px solid var(--lime);box-shadow:0 0 44px rgba(134,217,74,.16);white-space:nowrap;opacity:0;transform:translate(-50%,16px);transition:transform .55s var(--spring),opacity .4s}
+.held.on{opacity:1;transform:translate(-50%,0)}
+.held .lk{width:30px;height:30px;border-radius:10px;background:var(--lime);display:flex;align-items:center;justify-content:center}
+.held .lk svg{width:15px;height:15px}
+.held .ics{display:flex;padding-left:6px}
+.held .ics .appicon{width:26px;height:26px;border-radius:8px;margin-left:-6px;box-shadow:0 0 0 2px #141416;filter:grayscale(1) brightness(.6);transform:scale(0);transition:transform .4s var(--spring)}
+.held .ics .appicon.in{transform:none}
+.held small{font-size:13px;color:var(--text);font-weight:600}
+
+/* ---- V1 summary ---- */
+.sumhd{display:flex;align-items:center;gap:14px;margin:4px 0 16px}
+.sumrega{width:74px;height:80px;flex:0 0 auto}
+.sumhd small{display:block;font-size:13px;color:var(--lime);font-weight:700;letter-spacing:.06em;text-transform:uppercase}
+.sumhd h2{font-size:28px;letter-spacing:-.02em;line-height:1.1}
+.winback{background:var(--card);border-radius:22px;padding:16px 16px 14px;margin-bottom:12px}
+.wb-top{display:flex;align-items:baseline;gap:8px}
+.wb-top b{font-size:30px;font-weight:800;letter-spacing:-.02em;color:#FF6B57;transition:color .6s;font-variant-numeric:tabular-nums}
+.wb-top span{font-size:14px;color:var(--mute)}
+.winback.won .wb-top b{color:var(--lime)}
+.wbbar{position:relative;height:10px;border-radius:10px;background:#26262A;margin-top:12px;overflow:hidden}
+.wbbar i{position:absolute;left:0;top:0;bottom:0;border-radius:10px}
+#wbLost{background:#FF6B57}
+#wbWon{background:var(--lime);width:0;transition:width 1.1s var(--ease)}
+.wbleg{display:flex;justify-content:space-between;font-size:11.5px;color:var(--dim);margin-top:7px}
+.sumnote{font-size:13px;color:var(--dim);margin:12px 4px 0}
+
+.busy{position:absolute;inset:0}
+.busy .mascot{position:absolute;left:50%;top:104px;width:140px;height:152px;margin-left:-70px}
+.notif{position:absolute;display:flex;gap:8px;align-items:center;width:158px;z-index:2;background:rgba(38,38,42,.94);border:1px solid #333;border-radius:16px;padding:9px 11px;box-shadow:0 10px 30px rgba(0,0,0,.45);transform:scale(.5) translateY(10px);opacity:0;transition:transform .5s var(--spring),opacity .3s}
+.notif.on{transform:none;opacity:1}
+.notif.gone{transform:scale(.3) translateY(30px);opacity:0;transition:transform .35s var(--ease),opacity .3s}
+.notif .appicon{width:28px;height:28px;border-radius:8px;flex:0 0 auto}
+.notif b{display:block;font-size:12px;color:#fff;font-weight:600}
+.notif span{display:block;font-size:11px;color:#aaa;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.notif .t{position:absolute;right:10px;top:8px;font-size:10px;color:#777}
+.dock{position:absolute;left:50%;bottom:2px;transform:translateX(-50%);display:flex;gap:12px;padding:12px 16px;border-radius:24px;background:#141416;border:1.5px solid #2a2a2e;transition:border-color .5s,box-shadow .6s}
+.dock.sealed{border-color:var(--lime);box-shadow:0 0 0 5px rgba(134,217,74,.10),0 0 50px rgba(134,217,74,.22)}
+.dk{position:relative}
+.dk .appicon{width:48px;height:48px;border-radius:14px;transition:filter .6s,transform .4s var(--spring)}
+.dk .badge{position:absolute;left:-6px;top:-7px;min-width:20px;height:20px;border-radius:10px;background:#FF3B30;color:#fff;font-size:10.5px;font-weight:700;display:flex;align-items:center;justify-content:center;padding:0 5px;box-shadow:0 0 0 2.5px #141416;transition:transform .35s var(--spring)}
+.dk .badge.bump{animation:bbump .3s var(--spring)}
+@keyframes bbump{50%{transform:scale(1.35)}}
+.dk .stamp{position:absolute;right:-7px;bottom:-7px;width:24px;height:24px;border-radius:8px;background:var(--lime);display:flex;align-items:center;justify-content:center;transform:scale(0) rotate(-30deg);transition:transform .45s var(--spring);box-shadow:0 0 0 2.5px #141416}
+.dk .stamp svg{width:12px;height:12px}
+.dk.locked .appicon{filter:grayscale(1) brightness(.5);transform:scale(.92)}
+.dk.locked .badge{transform:scale(0)}
+.dk.locked .stamp{transform:none}
+.busy .shield{top:150px}
+.rega.distracted .r-pupils{animation:dart 1.1s ease-in-out infinite}
+@keyframes dart{0%,100%{transform:translate(-4px,1px)}30%{transform:translate(4px,-2px)}60%{transform:translate(-2px,-3px)}}
+.app.justsel .appicon{animation:thunk .45s var(--spring)}
+@keyframes thunk{35%{transform:scale(.82)}}
+.blockscr .hit{width:64px;height:64px;border-radius:18px;margin-bottom:-10px;animation:hit .9s var(--ease) both}
+@keyframes hit{0%{transform:translateY(-140px) scale(.8);opacity:0}45%{transform:translateY(0) scale(1);opacity:1}60%{transform:translateY(-26px) rotate(-8deg)}80%{transform:translateY(0) rotate(3deg)}100%{transform:translateY(0);filter:grayscale(.8) brightness(.7)}}
+
+/* ---------- version switch ---------- */
+.vswitch{position:fixed;top:14px;left:14px;z-index:1000;display:flex;background:#141416;border:1px solid #2a2a2e;border-radius:999px;padding:4px}
+.vswitch button{font-size:12px;font-weight:600;color:var(--mute);padding:7px 14px;border-radius:999px}
+.vswitch button.on{background:var(--text);color:#0B0B0C}
+
+/* ---------- V2: goal + plan ---------- */
+.gap{display:flex;align-items:center;gap:10px;margin:-8px 0 18px 70px;font-size:12px;color:var(--mute)}
+.gap .bar{flex:1;height:8px;border-radius:8px;background:#232327;position:relative;overflow:hidden}
+.gap .now{position:absolute;left:0;top:0;bottom:0;background:#4A4A4F;border-radius:8px;transition:width .5s var(--ease)}
+.gap .want{position:absolute;left:0;top:0;bottom:0;background:var(--lime);border-radius:8px;transition:width .7s var(--spring);opacity:.9}
+.build{position:absolute;inset:64px 22px 34px;display:flex;flex-direction:column;align-items:center;justify-content:center;transition:opacity .4s,transform .5s var(--ease)}
+.build.off{opacity:0;transform:scale(.95);pointer-events:none}
+.build svg.rega{width:140px;height:152px}
+.build h3{font-size:22px;margin-top:20px}
+.build .pb{width:240px;height:6px;border-radius:6px;background:#232327;margin-top:16px;overflow:hidden}
+.build .pb i{display:block;height:100%;width:0;background:var(--lime);border-radius:6px;transition:width 2.2s cubic-bezier(.4,0,.2,1)}
+.build ul{list-style:none;margin-top:22px;display:flex;flex-direction:column;gap:12px;width:240px}
+.build li{display:flex;align-items:center;gap:10px;font-size:15px;color:var(--dim);transition:color .3s}
+.build li .c{width:20px;height:20px;border-radius:50%;border:2px solid #3A3A3E;position:relative;transition:all .3s var(--spring)}
+.build li.ok{color:var(--text)}
+.build li.ok .c{background:var(--lime);border-color:var(--lime)}
+.build li.ok .c::after{content:"";position:absolute;left:5px;top:1px;width:5px;height:10px;border:solid var(--lime-ink);border-width:0 2.2px 2.2px 0;transform:rotate(45deg)}
+.planwrap{display:flex;flex-direction:column;height:100%;opacity:0;transition:opacity .5s}
+.planwrap.on{opacity:1}
+.planhd{display:flex;align-items:center;gap:14px;margin-bottom:18px}
+.planhd svg.rega{width:72px;height:78px;flex:0 0 auto}
+.planhd small{display:block;font-size:13px;color:var(--lime);font-weight:700;letter-spacing:.06em;text-transform:uppercase}
+.planhd h2{font-size:26px;letter-spacing:-.02em;line-height:1.1}
+.plancard{background:var(--card);border-radius:24px;padding:6px 16px}
+.pl{display:flex;gap:14px;align-items:center;padding:14px 0;border-bottom:1px solid #26262A;opacity:0;transform:translateY(10px);transition:opacity .4s,transform .5s var(--ease)}
+.pl:last-child{border-bottom:0}
+.pl.on{opacity:1;transform:none}
+.pl .ic{width:40px;height:40px;border-radius:12px;background:#232327;display:flex;align-items:center;justify-content:center;font-size:19px;flex:0 0 auto}
+.pl b{display:block;font-size:15.5px;font-weight:600}
+.pl span{display:block;font-size:13px;color:var(--mute);margin-top:2px}
+.pl .apps2{display:flex;gap:5px;margin-top:6px}
+.pl .apps2 .appicon{width:22px;height:22px;border-radius:7px}
+.pl .mini{height:6px;border-radius:6px;background:#2A2A2E;margin-top:8px;position:relative;overflow:hidden;width:170px}
+.pl .mini i{position:absolute;left:0;top:0;bottom:0;border-radius:6px}
+.pro{font-size:10px;font-weight:800;letter-spacing:.06em;color:var(--lime-ink);background:var(--lime);border-radius:6px;padding:2px 6px;margin-left:6px;vertical-align:2px}
+.pl.prorow .ic{background:#18240e}
+.pl span.pro{display:inline;color:var(--lime-ink);font-size:10px;margin-top:0}
+.planfoot{font-size:12px;color:var(--dim);margin:12px 4px 0}
+
+/* ---------- Rega ---------- */
+svg.rega{overflow:visible}
+.rega .r-all{transform-origin:60px 128px;animation:bob 3.2s ease-in-out infinite}
+@keyframes bob{0%,100%{transform:translateY(0)}50%{transform:translateY(-3px)}}
+.rega .r-eyes{transform-origin:60px 61px;animation:blink 4.6s infinite}
+@keyframes blink{0%,93%,100%{transform:scaleY(1)}96%{transform:scaleY(.08)}}
+.rega .r-pupils{transition:transform .4s var(--ease)}
+.rega .r-armR{transform-origin:78px 102px}
+.rega .r-armL{transform-origin:42px 102px}
+.rega .r-head{transform-origin:60px 92px}
+.rega .r-book,.rega .r-hands{opacity:0;transition:opacity .4s}
+.rega .r-armL,.rega .r-armR{transition:transform .45s var(--ease)}
+.rega .r-head{transition:transform .35s var(--ease)}
+.rega.reading .r-hands{opacity:1}
+.rega.reading .r-armL{transform:rotate(-40deg)}
+.rega.reading .r-armR{transform:rotate(40deg)}
+.rega.glance .r-pupils{transform:translate(5px,-5px)!important}
+.rega.glance .r-head{transform:rotate(5deg) translateY(-2px)}
+.rega.wave .r-armR{animation:wave 1s ease-in-out 2}
+@keyframes wave{0%,100%{transform:rotate(0)}30%{transform:rotate(-70deg)}60%{transform:rotate(-45deg)}}
+.rega.nod .r-head{animation:nod .45s ease-in-out}
+@keyframes nod{40%{transform:translateY(4px) rotate(2deg)}}
+.rega.shake .r-head{animation:shake .7s ease-in-out}
+@keyframes shake{20%{transform:rotate(-9deg)}40%{transform:rotate(8deg)}60%{transform:rotate(-6deg)}80%{transform:rotate(3deg)}}
+.rega.cheer .r-all{animation:cheer .8s var(--spring)}
+@keyframes cheer{40%{transform:translateY(-22px) scale(1.04)}}
+.rega.cheer .r-armL{animation:armup .8s var(--spring)}
+.rega.cheer .r-armR{animation:armupR .8s var(--spring)}
+@keyframes armup{40%{transform:rotate(60deg)}}
+@keyframes armupR{40%{transform:rotate(-60deg)}}
+.rega.reading .r-book{opacity:1}
+.rega.reading .r-pupils{transform:translateY(4px)}
+.rega.look-down .r-pupils{transform:translateY(3px)}
+.pop{animation:pop .7s var(--spring) both}
+@keyframes pop{from{transform:scale(.5) translateY(30px);opacity:0}}
+.rise{animation:rise .6s var(--ease) both}
+@keyframes rise{from{transform:translateY(16px);opacity:0}}
+.d1{animation-delay:.08s}.d2{animation-delay:.16s}.d3{animation-delay:.24s}.d4{animation-delay:.32s}.d5{animation-delay:.4s}
+
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important}}
+</style>
+</head>
+<body>
+
+<!-- shared gradients for Rega -->
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <defs>
+    <linearGradient id="rgHead" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#D4F55A"/><stop offset=".55" stop-color="#A6E03C"/><stop offset="1" stop-color="#7FC22A"/></linearGradient>
+    <linearGradient id="rgBody" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#B5E848"/><stop offset="1" stop-color="#7DBE29"/></linearGradient>
+    <radialGradient id="rgShine" cx=".3" cy=".25" r=".5"><stop offset="0" stop-color="#fff" stop-opacity=".55"/><stop offset="1" stop-color="#fff" stop-opacity="0"/></radialGradient>
+  </defs>
+</svg>
+
+<div class="stage" id="stage">
+  <div class="phone" id="phone">
+    <div class="island"></div>
+    <div class="status"><span>9:41</span><span class="r"><i style="width:17px;height:11px"></i><i style="width:15px;height:11px;border-radius:50%"></i><i style="width:25px;height:12px;border-radius:4px"></i></span></div>
+
+    <!-- 1 WELCOME -->
+    <section class="screen" id="welcome">
+      <div class="grow center">
+        <div class="hero pop" data-rega="wave"></div>
+        <h2 class="rise d2">Study more.<br><span>Scroll less.</span></h2>
+        <p class="rise d3">Regain locks the apps that distract you, only while you study.</p>
+      </div>
+      <button class="cta rise d4" data-next>Get started</button>
+      <div class="proofline rise d5">Trusted by 50 lakh+ students</div>
+    </section>
+
+    <!-- 2 HOURS -->
+    <section class="screen" id="hours">
+      <div class="progress"></div>
+      <div class="say"><div class="avatar" data-rega-head></div><div class="bubble">Hi, I'm Rega! On a normal day, how many hours do you <em>study</em>?</div></div>
+      <div class="opts" data-single="hours">
+        <button class="opt rise d1" data-v="Less than 2 hours">Less than 2 hours<span class="mark"></span></button>
+        <button class="opt rise d2" data-v="2–4 hours">2–4 hours<span class="mark"></span></button>
+        <button class="opt rise d3" data-v="4–6 hours">4–6 hours<span class="mark"></span></button>
+        <button class="opt rise d4" data-v="More than 6 hours">More than 6 hours<span class="mark"></span></button>
+      </div>
+      <div class="grow"></div>
+      <div class="foot">Tap to choose</div>
+    </section>
+
+    <!-- 2b GOAL (V2) -->
+    <section class="screen" id="goal">
+      <div class="progress"></div>
+      <div class="say"><div class="avatar" data-rega-head></div><div class="bubble" id="goalQ">And how many hours do you <em>want</em> to study?</div></div>
+      <div class="gap"><span id="gapNow">Now</span><div class="bar"><i class="want" id="gapWant" style="width:0"></i><i class="now" id="gapNowBar" style="width:30%"></i></div><span>Goal</span></div>
+      <div class="opts" data-single="goal">
+        <button class="opt rise d1" data-v="2–4 hours" data-w="40">2–4 hours<span class="mark"></span></button>
+        <button class="opt rise d2" data-v="4–6 hours" data-w="60">4–6 hours<span class="mark"></span></button>
+        <button class="opt rise d3" data-v="6–8 hours" data-w="80">6–8 hours<span class="mark"></span></button>
+        <button class="opt rise d4" data-v="More than 8 hours" data-w="100">More than 8 hours<span class="mark"></span></button>
+      </div>
+      <div class="grow"></div>
+      <div class="foot">This becomes your daily goal. Change it anytime.</div>
+    </section>
+
+    <!-- 3 PREP -->
+    <section class="screen" id="prep">
+      <div class="progress"></div>
+      <div class="say"><div class="avatar" data-rega-head></div><div class="bubble">Are you preparing for an <em>exam</em> right now?</div></div>
+      <div class="opts" data-single="prep">
+        <button class="opt rise d1" data-v="yes">Yes<span class="mark"></span></button>
+        <button class="opt rise d2" data-v="no">Not right now<span class="mark"></span></button>
+      </div>
+      <div class="grow"></div>
+    </section>
+
+    <!-- 4 EXAM -->
+    <section class="screen" id="exam">
+      <div class="progress"></div>
+      <div class="say"><div class="avatar" data-rega-head></div><div class="bubble">Nice! Which exam is it?</div></div>
+      <div class="grid2" data-single="exam">
+        <button class="opt rise d1" data-v="UPSC">UPSC<span class="mark"></span></button>
+        <button class="opt rise d1" data-v="NEET">NEET<span class="mark"></span></button>
+        <button class="opt rise d2" data-v="JEE">JEE<span class="mark"></span></button>
+        <button class="opt rise d2" data-v="CAT">CAT<span class="mark"></span></button>
+        <button class="opt wide rise d3" data-v="your exam">Other exam<span class="mark"></span></button>
+      </div>
+      <div class="grow"></div>
+    </section>
+
+    <!-- 5 PULLS -->
+    <section class="screen" id="pulls">
+      <div class="progress"></div>
+      <div class="say"><div class="avatar" data-rega-head></div><div class="bubble">When you sit down to study, what <em>pulls you away</em>?</div></div>
+      <div class="hint">Pick all that apply</div>
+      <div class="opts" data-multi="pulls">
+        <button class="opt sq rise d1" data-v="reels"><span class="lead"><span class="minis" data-minis="ig,yt"></span>Reels and shorts</span><span class="mark"></span></button>
+        <button class="opt sq rise d2" data-v="games"><span class="lead"><span class="minis" data-minis="bgmi,ff"></span>Games</span><span class="mark"></span></button>
+        <button class="opt sq rise d3" data-v="chat"><span class="lead"><span class="minis" data-minis="snap"></span>Chatting with friends</span><span class="mark"></span></button>
+        <button class="opt sq rise d4" data-v="scroll"><span class="lead"><span class="minis" data-minis="x,reddit"></span>Endless scrolling</span><span class="mark"></span></button>
+        <button class="opt sq rise d5" data-v="shows"><span class="lead"><span class="minis" data-minis="netflix"></span>Videos and shows</span><span class="mark"></span></button>
+      </div>
+      <div class="grow"></div>
+      <button class="cta" id="pullsNext" data-next disabled>Continue</button>
+    </section>
+
+    <!-- 6 TIME -->
+    <section class="screen" id="time">
+      <div class="progress"></div>
+      <div class="say"><div class="avatar" data-rega-head></div><div class="bubble" id="timeQ">Be honest. How long do these apps take <em>each day</em>?</div></div>
+      <div class="opts" data-single="time">
+        <button class="opt rise d1" data-v="Under 1 hour">Under 1 hour<span class="mark"></span></button>
+        <button class="opt rise d2" data-v="1–2 hours">1–2 hours<span class="mark"></span></button>
+        <button class="opt rise d3" data-v="2–4 hours">2–4 hours<span class="mark"></span></button>
+        <button class="opt rise d4" data-v="More than 4 hours">More than 4 hours<span class="mark"></span></button>
+      </div>
+      <div class="grow"></div>
+      <div class="foot">A rough guess is fine. Only you see this.</div>
+    </section>
+
+    <!-- 7 STORY 1: the math -->
+    <section class="screen story" id="s1">
+      <div class="storytop"><div class="progress"></div><button class="skip" data-goto="apps">Skip</button></div>
+      <div class="math">
+        <div class="calc" id="calc"><div class="rw"><svg viewBox="0 0 150 150"><circle class="bg" cx="75" cy="75" r="65"/><circle class="fg" id="calcFg" cx="75" cy="75" r="65"/></svg><div class="pct" id="calcPct">0%</div></div><div class="lbl">Doing the math…</div></div>
+        <div class="reveal" id="reveal">
+          <div class="big"><span id="days">0</span><small>days</small></div>
+          <div class="per">every year</div>
+          <div class="year" id="year"></div>
+          <div class="ylegend"><span class="l" id="yrange">Lost to your phone</span><span>Yours to use</span></div>
+        </div>
+      </div>
+      <h3 id="s1title">That's <em>46 days</em> every year.</h3>
+      <p id="s1p"></p>
+      <div class="grow"></div>
+      <div class="dots"><i class="on"></i><i></i><i></i></div>
+      <button class="cta" data-next>Next</button>
+    </section>
+
+    <!-- 8 STORY 2: busy mind -->
+    <section class="screen story" id="s2">
+      <div class="storytop"><div class="progress"></div><button class="skip" data-goto="apps">Skip</button></div>
+      <div class="scene" id="scene2"></div>
+      <h3>Even while you study, they <em>keep pinging</em>.</h3>
+      <p>Every ping pulls your mind off the page. One quick look becomes twenty minutes.</p>
+      <div class="grow"></div>
+      <div class="dots"><i></i><i class="on"></i><i></i></div>
+      <button class="cta" data-next>Next</button>
+    </section>
+
+    <!-- 9 STORY 3: Regain steps in -->
+    <section class="screen story" id="s3">
+      <div class="storytop"><div class="progress"></div><button class="skip" data-goto="apps">Skip</button></div>
+      <div class="scene" id="scene3"></div>
+      <h3>Regain <em>blocks them</em> while you study.</h3>
+      <p>No pings, no peeking. They open again when your session ends, and nothing gets deleted.</p>
+      <div class="chips"><span class="chip">50 lakh+ students</span><span class="chip">Recognized by DPIIT</span></div>
+      <div class="grow"></div>
+      <div class="dots"><i></i><i></i><i class="on"></i></div>
+      <button class="cta" data-next>Choose my apps</button>
+    </section>
+
+    <!-- 9 APPS -->
+    <section class="screen" id="apps">
+      <div class="progress"></div>
+      <div class="say"><div class="avatar" data-rega-head></div><div class="bubble">Which apps should I <em>block</em> while you study?</div></div>
+      <div class="hint">Picked from your answers. Tap to change.</div>
+      <div class="apps" id="appgrid"></div>
+      <div class="tray" id="tray"><span class="lbl"><svg viewBox="0 0 16 16"><rect x="3" y="7" width="10" height="7" rx="2" fill="#86D94A"/><path d="M5 7V5a3 3 0 016 0v2" stroke="#86D94A" stroke-width="1.6" fill="none"/></svg>Blocked while you study</span></div>
+      <button class="cta" id="appsNext" data-next style="margin-top:14px">Block apps</button>
+    </section>
+
+    <!-- 10 PERMISSIONS -->
+    <section class="screen" id="perm">
+      <div class="progress"></div>
+      <div class="say"><div class="avatar" data-rega-head></div><div class="bubble">Last step! Android needs your OK so I can <em>block</em> these apps.</div></div>
+      <div class="perm now" id="p1"><span class="n">1</span><div><b>See when a blocked app opens</b><span>So I know when Instagram is opened</span></div><span class="st">Off</span></div>
+      <div class="perm" id="p2"><span class="n">2</span><div><b>Show the block screen</b><span>So I can step in front of it</span></div><span class="st">Off</span></div>
+      <div class="safe"><svg viewBox="0 0 16 16"><path d="M8 1l6 2.5v4c0 3.6-2.6 6.4-6 7.5-3.4-1.1-6-3.9-6-7.5v-4z" fill="none" stroke="#86D94A" stroke-width="1.4"/><path d="M5 8l2 2 4-4" stroke="#86D94A" stroke-width="1.5" fill="none"/></svg>Takes about 20 seconds. We never read your messages, photos or what you type.</div>
+      <div class="grow"></div>
+      <button class="cta" id="permBtn">Turn on step 1</button>
+      <div class="settings" id="settings">
+        <div class="hd"><svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7" stroke="#ddd" stroke-width="2" fill="none"/></svg><span id="setTitle">Usage access</span></div>
+        <div class="sub" id="setSub">Allow apps to track which other apps you use</div>
+        <div class="rowx"><div class="appicon ic-wa"></div><div>WhatsApp<small>Not allowed</small></div><span class="sw"></span></div>
+        <div class="rowx target" id="setRow"><div class="avatar" data-rega-head style="width:40px;height:40px"></div><div>Regain<small id="setState">Not allowed</small></div><span class="sw" id="setSw"></span></div>
+        <div class="rowx"><div class="appicon ic-yt"></div><div>YouTube<small>Not allowed</small></div><span class="sw"></span></div>
+        <div class="note"><div class="avatar" data-rega-head></div><span>Find <b style="color:#fff">Regain</b> and switch it on. I'll bring you back.</span></div>
+      </div>
+    </section>
+
+    <!-- 11 FOCUS -->
+    <section class="screen" id="focus">
+      <div class="grow center">
+        <div class="ring"><svg viewBox="0 0 280 280"><circle class="bg" cx="140" cy="140" r="130"/><circle class="fg" id="ringFg" cx="140" cy="140" r="130"/></svg>
+          <div class="in"><small id="focusLabel">Ready</small><b id="clock">2:00</b></div></div>
+        <div class="blockedrow" id="blockedRow"></div>
+        <div class="focusmsg" id="focusMsg">Let's try it. Just 2 minutes.</div>
+        <div class="focusmascot" data-rega="reading"></div>
+      </div>
+      <button class="cta" id="startFocus">Start 2-minute focus</button>
+      <div class="sheet" id="trySheet">
+        <div class="grab"></div>
+        <div class="art"><div data-rega=""></div><div class="appicon ic-ig" data-glyph="ig"></div></div>
+        <h4>Try opening Instagram</h4>
+        <p>Go ahead. See what happens.</p>
+        <button class="cta" id="openIg">Open Instagram</button>
+      </div>
+      <div class="iglaunch" id="iglaunch"></div>
+      <div class="blockscr" id="blockscr">
+        <div class="grow"></div>
+        <div class="appicon ic-ig hit" data-glyph="ig"></div>
+        <div data-rega="" id="blockRega"></div>
+        <h4>Not now, Instagram.</h4>
+        <p id="blockMsg">It's study time. 1:48 left on NEET prep.</p>
+        <div class="pill"><span class="appicon ic-ig" data-glyph="ig"></span>Blocked until your focus ends</div>
+        <div class="grow"></div>
+        <button class="cta" id="backStudy">Back to study</button>
+      </div>
+    </section>
+
+    <!-- 12 DONE + SCHEDULE (asked last) -->
+    <section class="screen" id="done">
+      <div class="center" style="margin-top:10px;position:relative">
+        <div class="hero" data-rega="" id="doneRega"></div>
+        <div id="sparks"></div>
+        <h2>2 minutes.<br>Zero distractions.</h2>
+        <p>That's Regain. Now let's make it a daily habit.</p>
+      </div>
+      <div class="say" style="margin:26px 0 14px"><div class="avatar" data-rega-head></div><div class="bubble">Last one! When should your <em>daily focus</em> start?</div></div>
+      <div class="tod" data-single="tod" data-noauto>
+        <button class="opt" data-v="Morning"><span class="ti">🌅</span>Morning<small>7:00 AM</small><span class="mark"></span></button>
+        <button class="opt" data-v="Afternoon"><span class="ti">☀️</span>Afternoon<small>2:00 PM</small><span class="mark"></span></button>
+        <button class="opt" data-v="Evening"><span class="ti">🌇</span>Evening<small>6:00 PM</small><span class="mark"></span></button>
+        <button class="opt" data-v="Night"><span class="ti">🌙</span>Night<small>8:00 PM</small><span class="mark"></span></button>
+      </div>
+      <div class="grow"></div>
+      <button class="cta" id="setTimer" disabled>Set my daily focus</button>
+      <button class="link" id="later">Maybe later</button>
+      <div class="scrim" id="scrim"></div>
+      <div class="android" id="android">
+        <div class="avatar" data-rega-head style="margin:0 auto"></div>
+        <h5>Allow <b>Regain</b> to send you notifications?</h5>
+        <button class="b p" id="allowN">Allow</button>
+        <button class="b" id="denyN">Don't allow</button>
+      </div>
+    </section>
+
+    <!-- 13b PLAN (V2) -->
+    <section class="screen" id="plan">
+      <div class="build" id="build">
+        <div data-rega="reading"></div>
+        <h3>Building your plan…</h3>
+        <div class="pb"><i id="buildBar"></i></div>
+        <ul id="buildList"></ul>
+      </div>
+      <div class="planwrap" id="planwrap">
+        <div class="planhd"><div data-rega=""></div><div><small>Made for you</small><h2 id="planTitle">Your NEET plan</h2></div></div>
+        <div class="plancard" id="plancard"></div>
+        <div class="planfoot">PRO items are examples of what this plan could unlock.</div>
+        <div class="grow"></div>
+        <button class="cta" data-goto="welcome">Start my plan</button>
+      </div>
+    </section>
+
+    <!-- 13 ALL SET -->
+    <section class="screen" id="end">
+      <div class="sumhd"><div class="sumrega" data-rega="reading"></div><div><small>Your plan</small><h2>You're all set</h2></div></div>
+      <div class="winback" id="winback">
+        <div class="wb-top"><b id="wbDays">46 days</b><span id="wbText">lost to your phone each year</span></div>
+        <div class="wbbar"><i id="wbLost"></i><i id="wbWon"></i></div>
+        <div class="wbleg"><span id="wbRange">1 Jan to 15 Feb</span><span>31 Dec</span></div>
+      </div>
+      <div class="plancard" id="sumcard"></div>
+      <p class="sumnote" id="endMsg">You can change any of this later from Home.</p>
+      <div class="grow"></div>
+      <button class="cta" data-goto="welcome">Go to home</button>
+    </section>
+
+  </div>
+</div>
+
+<div class="vswitch" id="vswitch"><button data-v="1" class="on">V1 · Quick start</button><button data-v="2">V2 · Personal plan</button></div>
+
+<aside class="panel">
+  <h1>Regain onboarding</h1>
+  <div class="tag" id="vtag">V1 · Quick start · hi-fi prototype</div>
+  <ol id="steps"></ol>
+  <div class="why" id="why"></div>
+  <button class="restart" data-goto="welcome">Restart from the beginning</button>
+</aside>
+
+<script>
+/* ---------------- Rega SVG ---------------- */
+function regaSVG(extra=''){return `
+<svg class="rega ${extra}" viewBox="0 0 120 130" aria-hidden="true"><g class="r-all">
+  <ellipse cx="60" cy="127" rx="30" ry="3.5" fill="#000" opacity=".35"/>
+  <g class="r-armL"><ellipse cx="38" cy="108" rx="7.5" ry="11" fill="url(#rgBody)" transform="rotate(28 38 108)"/></g>
+  <g class="r-armR"><ellipse cx="82" cy="108" rx="7.5" ry="11" fill="url(#rgBody)" transform="rotate(-28 82 108)"/></g>
+  <path d="M38 104 Q38 92 60 92 Q82 92 82 104 Q82 125 60 125 Q38 125 38 104Z" fill="url(#rgBody)"/>
+  <g class="r-book"><path d="M40 106 L60 110 L80 106 L80 120 L60 124 L40 120Z" fill="#F2EBDD"/><path d="M60 110 V124" stroke="#c9bfae" stroke-width="1.4"/><path d="M44 110 L56 112 M44 114 L56 116 M64 112 L76 110 M64 116 L76 114" stroke="#c9bfae" stroke-width="1"/></g>
+  <g class="r-hands"><ellipse cx="42.5" cy="114" rx="5.2" ry="6.4" fill="url(#rgBody)"/><ellipse cx="77.5" cy="114" rx="5.2" ry="6.4" fill="url(#rgBody)"/><path d="M41 110.5 q2 -1.6 4 0" stroke="#5E9419" stroke-width="1" fill="none" opacity=".6"/><path d="M75 110.5 q2 -1.6 4 0" stroke="#5E9419" stroke-width="1" fill="none" opacity=".6"/></g>
+  <g class="r-head">
+    <path d="M10 33 Q10 26 17 26 H103 Q110 26 110 33 C110 70 89 97 60 97 C31 97 10 70 10 33Z" fill="url(#rgHead)"/>
+    <path d="M10 33 Q10 26 17 26 H103 Q110 26 110 33 C110 70 89 97 60 97 C31 97 10 70 10 33Z" fill="url(#rgShine)"/>
+    <ellipse cx="60" cy="29" rx="48" ry="6.5" fill="#7DB82A"/>
+    <ellipse cx="60" cy="28.5" rx="43" ry="3.8" fill="#5E9419"/>
+    <g class="r-eyes">
+      <ellipse cx="42" cy="60" rx="12" ry="13" fill="#fff"/><ellipse cx="78" cy="60" rx="12" ry="13" fill="#fff"/>
+      <g class="r-pupils"><circle cx="43" cy="62" r="7.2" fill="#161616"/><circle cx="79" cy="62" r="7.2" fill="#161616"/>
+      <circle cx="45.8" cy="58.6" r="2.5" fill="#fff"/><circle cx="81.8" cy="58.6" r="2.5" fill="#fff"/></g>
+    </g>
+    <ellipse cx="27" cy="75" rx="7" ry="4" fill="#FF8BA0" opacity=".6"/><ellipse cx="93" cy="75" rx="7" ry="4" fill="#FF8BA0" opacity=".6"/>
+    <path d="M53 79 Q60 85 67 79" stroke="#2F4410" stroke-width="2.8" fill="none" stroke-linecap="round"/>
+  </g>
+</g></svg>`}
+const regaHead=()=>regaSVG().replace('viewBox="0 0 120 130"','viewBox="4 20 112 96"');
+
+/* ---------------- app icons ---------------- */
+const APPS={
+  ig:{n:'Instagram',c:'ic-ig',g:'<svg viewBox="0 0 24 24"><rect x="3" y="3" width="18" height="18" rx="5.5" fill="none" stroke="#fff" stroke-width="2"/><circle cx="12" cy="12" r="4.2" fill="none" stroke="#fff" stroke-width="2"/><circle cx="17.3" cy="6.7" r="1.3" fill="#fff"/></svg>'},
+  yt:{n:'YouTube',c:'ic-yt',g:'<svg viewBox="0 0 24 24"><path d="M9 7.5v9l8-4.5z" fill="#fff"/></svg>'},
+  bgmi:{n:'BGMI',c:'ic-bgmi',g:'<svg viewBox="0 0 24 24"><path d="M5 15c0-5 3-9 7-9s7 4 7 9v2H5z" fill="#3b2400" opacity=".85"/><rect x="8" y="12" width="8" height="2.4" rx="1.2" fill="#ffd36b"/></svg>'},
+  ff:{n:'Free Fire',c:'ic-ff',g:'<svg viewBox="0 0 24 24"><path d="M12 3c1 4 5 5 5 10a5 5 0 01-10 0c0-3 2-4 2-6 1 1 1.5 2 1.5 3 1-2 1.5-4 1.5-7z" fill="#fff"/></svg>'},
+  snap:{n:'Snapchat',c:'ic-snap',g:'<svg viewBox="0 0 24 24"><path d="M12 3.5c3 0 5 2.2 5 5v2.3l1.8.6c.5.2.4.9-.1 1l-1.7.4c.6 1.6 1.8 2.8 3 3.3-.3.7-1.5.9-2.7 1-.2.9-.4 1.3-1 1.2-1-.2-2 0-3 .8-.6.4-1.3.7-1.3.7s-.7-.3-1.3-.7c-1-.8-2-1-3-.8-.6.1-.8-.3-1-1.2-1.2-.1-2.4-.3-2.7-1 1.2-.5 2.4-1.7 3-3.3l-1.7-.4c-.5-.1-.6-.8-.1-1L7 10.8V8.5c0-2.8 2-5 5-5z" fill="#fff" stroke="#111" stroke-width="1"/></svg>'},
+  x:{n:'X',c:'ic-x',g:'<svg viewBox="0 0 24 24"><path d="M5 5l14 14M19 5L5 19" stroke="#fff" stroke-width="2.4" stroke-linecap="round"/></svg>'},
+  reddit:{n:'Reddit',c:'ic-reddit',g:'<svg viewBox="0 0 24 24"><ellipse cx="12" cy="14" rx="7" ry="5" fill="#fff"/><circle cx="9.3" cy="13.6" r="1.2" fill="#FF4500"/><circle cx="14.7" cy="13.6" r="1.2" fill="#FF4500"/><circle cx="17" cy="6" r="1.6" fill="#fff"/></svg>'},
+  netflix:{n:'Netflix',c:'ic-netflix',g:'<svg viewBox="0 0 24 24"><path d="M7 3h3.2l3.6 10V3H17v18h-3.2L10.2 11v10H7z" fill="#E50914"/></svg>'},
+  fb:{n:'Facebook',c:'ic-fb',g:'<svg viewBox="0 0 24 24"><path d="M13.5 21v-7.5h2.6l.4-3h-3V8.6c0-.9.3-1.5 1.6-1.5h1.5V4.4c-.3 0-1.2-.1-2.3-.1-2.3 0-3.8 1.4-3.8 3.9v2.3H8v3h2.5V21z" fill="#fff"/></svg>'},
+};
+const icon=(id,cls='')=>`<div class="appicon ${APPS[id].c} ${cls}" data-app="${id}">${APPS[id].g}</div>`;
+const PULL_APPS={reels:['ig','yt'],games:['bgmi','ff'],chat:['snap'],scroll:['x','reddit'],shows:['netflix']};
+const GRID=['ig','yt','bgmi','snap','ff','x','reddit','netflix','fb'];
+
+/* ---------------- state ---------------- */
+const S={hours:null,goal:null,prep:null,exam:null,pulls:new Set(),time:null,apps:new Set(),tod:null};
+const FLOWS={1:['welcome','hours','prep','exam','pulls','time','s1','s2','s3','apps','focus','done','end'],
+  2:['welcome','hours','goal','prep','exam','pulls','time','s1','s2','s3','apps','perm','focus','done','plan']};
+let VER=1, FLOW=FLOWS[1];
+const CHAPTERS=[['hours','goal','prep','exam','pulls','time'],['s1','s2','s3'],['apps'],['perm']];
+const NOTES={
+  welcome:['Welcome','One line says what Regain does, so a first-timer gets it. No permission pop-up on launch. Rega waves hello.'],
+  goal:['Daily goal (V2)','How much the user wants to study vs. today. A bar shows the gap growing as they pick. This becomes the goal the plan is built around.'],
+  plan:['Your plan (V2)','A short "building your plan" beat, then every answer comes back as one personal plan. PRO items are labelled, not sold, so this stays onboarding.'],
+  hours:['Study hours','The question students expect. Ranges are easy to answer honestly. One tap auto-advances; Rega nods.'],
+  prep:['Preparing for an exam?','Yes / Not right now. "Not right now" skips the exam list and the story talks about focus instead.'],
+  exam:['Which exam','5 equal options. "Other exam" is just another answer. No search bar, no categories.'],
+  pulls:['What pulls you away','Real checkboxes, so multi-select is obvious. Each answer pre-picks the apps to block (games → BGMI, Free Fire).'],
+  time:['Time on these apps','A guess is fine. This one number powers the "do the math" moment next. Inspired by Opal and Jomo on Mobbin.'],
+  s1:['Story 1 · Do the math','A short "calculating" beat, then the real cost: hours a day become days a year. The days fill in one unbroken run from 1 January, so it reads as a real stretch of the year gone, not random dots. Inspired by Jomo\'s "Let\'s do the math".'],
+  s2:['Story 2 · They keep pinging','One calm stack, like a real lock screen. Each of the user\'s own apps pings once, Rega glances up from the book and thinks about it. Shows the pull on attention without flooding the screen.'],
+  s3:['Story 3 · Regain steps in','The same pings drop into one locked pill: "Blocked while you study". The thought bubble pops, Rega goes back to the book. "Nothing gets deleted" removes the fear.'],
+  apps:['Pick apps to block','Pre-picked from "What pulls you away". Tap to toggle; picked apps fly into the tray.'],
+  perm:['Turn on blocking','Only the 2 permissions blocking needs, after the user knows why. The Settings screen is simulated here.'],
+  focus:['First focus + aha','2-minute session. Then "Try opening Instagram" and the block screen: the moment the user feels it work. No permission step in onboarding; Android asks only when blocking really starts.'],
+  done:['Make it a habit','Study time is asked last, after the first win, as "when should your daily focus start?". In V1 no notification pop-up here; that is not onboarding.'],
+  end:['Your plan','Closes the loop: the coral days from the story turn lime ("to win back"), and every answer comes back as one summary: exam, apps, daily focus, first focus done.'],
+};
+let cur='welcome';
+const $=s=>document.querySelector(s), $$=s=>[...document.querySelectorAll(s)];
+
+/* ---------------- render static bits ---------------- */
+function mountRegas(root=document){
+  root.querySelectorAll('[data-rega]').forEach(el=>{ if(!el.dataset.done){el.innerHTML=regaSVG(el.dataset.rega);el.dataset.done=1}});
+  root.querySelectorAll('[data-rega-head]').forEach(el=>{ if(!el.dataset.done){el.innerHTML=regaHead();el.dataset.done=1}});
+  root.querySelectorAll('[data-glyph]').forEach(el=>{el.innerHTML=APPS[el.dataset.glyph].g});
+  root.querySelectorAll('[data-minis]').forEach(el=>{el.innerHTML=el.dataset.minis.split(',').map(a=>icon(a)).join('')});
+}
+mountRegas();
+$$('.progress').forEach(p=>{p.innerHTML='<i></i><i></i><i></i><i></i>'});
+function progVals(id){
+  const ch=CHAPTERS.map(c=>c.filter(x=>FLOW.includes(x)&&!(x==='exam'&&S.prep==='no'))).filter(c=>c.length);
+  const ci=ch.findIndex(c=>c.includes(id));
+  return ch.map((c,i)=>i<ci?1:i>ci?0:(c.indexOf(id)+1)/c.length);
+}
+
+function renderSteps(){$('#steps').innerHTML=FLOW.map((id,i)=>`<li data-s="${id}" class="${id===cur?'on':''}"><button data-goto="${id}"><span>${i+1}</span>${NOTES[id][0]}</button></li>`).join('')}
+
+/* ---------------- navigation ---------------- */
+function nextOf(id){let i=FLOW.indexOf(id)+1;let n=FLOW[i];if(n==='exam'&&S.prep==='no')n=FLOW[i+1];return n}
+let T=[];const later=(f,ms)=>T.push(setTimeout(f,ms));let IV=[];
+function go(id,force){
+  if(id===cur&&!force)return;
+  T.forEach(clearTimeout);T=[];IV.forEach(clearInterval);IV=[];
+  const from=$('#'+cur), to=$('#'+id);
+  from.classList.remove('active');from.classList.add('leave');
+  setTimeout(()=>from.classList.remove('leave'),500);
+  // replay entrance animations
+  to.querySelectorAll('.rise,.pop').forEach(e=>{e.style.animation='none';e.offsetHeight;e.style.animation=''});
+  to.classList.add('active');
+  cur=id;
+  const pv=progVals(id);to.querySelectorAll('.progress').forEach(p=>{if(p.children.length!==pv.length)p.innerHTML=pv.map(()=>'<i></i>').join('')});to.querySelectorAll('.progress i').forEach((i,k)=>{i.style.setProperty('--p',0);requestAnimationFrame(()=>requestAnimationFrame(()=>i.style.setProperty('--p',pv[k]||0)))});
+  $$('#steps li').forEach(li=>li.classList.toggle('on',li.dataset.s===id));
+  $('#why').innerHTML=`<b>${NOTES[id][0]}</b>${NOTES[id][1]}`;
+  enter[id]&&enter[id]();
+}
+document.addEventListener('click',e=>{
+  const n=e.target.closest('[data-next]'); if(n&&!n.disabled){go(nextOf(cur));return}
+  const g=e.target.closest('[data-goto]'); if(g){if(g.dataset.goto==='welcome')reset();go(g.dataset.goto)}
+});
+function react(cls){ $$('#'+cur+' svg.rega').forEach(s=>{s.classList.remove(cls);s.offsetWidth;s.classList.add(cls);setTimeout(()=>s.classList.remove(cls),900)}) }
+
+/* single-choice (auto-advance) */
+$$('[data-single]').forEach(group=>{
+  group.addEventListener('click',e=>{
+    const b=e.target.closest('.opt');if(!b)return;
+    group.querySelectorAll('.opt').forEach(o=>o.classList.toggle('sel',o===b));
+    S[group.dataset.single]=b.dataset.v;
+    if(b.dataset.w)$('#gapWant').style.width=b.dataset.w+'%';
+    react('nod');
+    if(group.dataset.noauto!==undefined){onTod();return}
+    setTimeout(()=>go(nextOf(cur)),480);
+  });
+});
+/* multi-choice */
+$$('[data-multi]').forEach(group=>{
+  group.addEventListener('click',e=>{
+    const b=e.target.closest('.opt');if(!b)return;
+    b.classList.toggle('sel');
+    const set=S[group.dataset.multi]; b.classList.contains('sel')?set.add(b.dataset.v):set.delete(b.dataset.v);
+    $('#pullsNext').disabled=set.size===0;
+    $('#pullsNext').textContent=set.size?'Continue':'Pick at least one';
+    react('nod');
+  });
+});
+
+/* ---------------- story scenes ---------------- */
+function storyApps(){
+  let a=[];S.pulls.forEach(p=>a.push(...PULL_APPS[p]));
+  if(a.length<4)['ig','yt','bgmi','snap'].forEach(x=>{if(!a.includes(x))a.push(x)});
+  return [...new Set(a)].slice(0,4);
+}
+const POS=[[-120,-120],[56,-130],[-130,50],[66,62]];
+function buildScene(el,mode){
+  const apps=storyApps();
+  let html='';
+  if(mode==='s1'){
+    apps.forEach((a,i)=>{const [x,y]=POS[i];const ang=Math.atan2(y+32,x+32)*180/Math.PI;const len=Math.hypot(x+32,y+32)-40;
+      html+=`<div class="tug" style="width:${len}px;transform:rotate(${ang}deg)"></div>`});
+    html+=clockSVG('');
+    html+='<div class="tugging">'+apps.map((a,i)=>{const [x,y]=POS[i];return `<div class="orb" style="left:calc(50% + ${x}px);top:calc(50% + ${y}px);--tx:${Math.sign(x)*8}px;--ty:${Math.sign(y)*8}px;animation-delay:${i*.15}s">${icon(a)}<span class="lock">${lockSVG()}</span></div>`}).join('')+'</div>';
+  }else{
+    html+=`<div class="shield"><div class="glow"></div><svg viewBox="0 0 200 200"><circle cx="100" cy="100" r="98"/></svg></div>`;
+    html+= mode==='s2' ? `<div class="mascot">${regaSVG('')}</div>` : clockSVG('calm');
+    html+=apps.map((a,i)=>{const [x,y]=POS[i];return `<div class="orb ${mode==='s3'?'locked':''}" style="left:calc(50% + ${x}px);top:calc(50% + ${y}px)">${icon(a)}<span class="lock">${lockSVG()}</span></div>`}).join('');
+  }
+  el.innerHTML=html;
+}
+const clockSVG=c=>`<svg class="clock ${c}" viewBox="0 0 150 150"><circle class="face" cx="75" cy="75" r="70"/><line class="hand h" x1="75" y1="75" x2="75" y2="42"/><line class="hand m" x1="75" y1="75" x2="75" y2="24"/><circle cx="75" cy="75" r="5" fill="#F5F5F7"/></svg>`;
+const lockSVG=()=>`<svg viewBox="0 0 16 16"><rect x="3" y="7" width="10" height="7" rx="2" fill="#14240A"/><path d="M5 7V5a3 3 0 016 0v2" stroke="#14240A" stroke-width="1.8" fill="none"/></svg>`;
+
+/* ---------------- story v2 ---------------- */
+const DAYS={'Under 1 hour':8,'1–2 hours':23,'2–4 hours':46,'More than 4 hours':68};
+const PULL_WORD={reels:'reels',games:'games',chat:'chats',scroll:'scrolling',shows:'shows'};
+const MON=['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
+function dayRange(d){const e=new Date(2026,0,d);return `1 Jan to ${e.getDate()} ${MON[e.getMonth()]}`}
+function joinWords(a){return a.length<2?a.join(''):a.slice(0,-1).join(', ')+' and '+a[a.length-1]}
+function mathScene(){
+  const d=DAYS[S.time]||46;
+  const words=joinWords([...S.pulls].map(p=>PULL_WORD[p]))||'scrolling';
+  const ex=S.prep==='yes'&&S.exam?(S.exam==='your exam'?'your exam':S.exam):null;
+  $('#s1title').innerHTML=`That's <em>${d} days</em> of your year.`;
+  $('#s1p').textContent=`${S.time||'2–4 hours'} a day on ${words}. Add it up and it's like losing ${dayRange(d)}, every year.${ex?` That's real ${ex} prep time.`:''}`;
+  $('#yrange').textContent=dayRange(d);
+  const calc=$('#calc'),rev=$('#reveal'),fg=$('#calcFg'),pct=$('#calcPct'),yr=$('#year'),dn=$('#days');
+  calc.classList.remove('off');rev.classList.remove('on');dn.textContent='0';pct.textContent='0%';
+  fg.style.transition='none';fg.style.strokeDashoffset=408;
+  yr.innerHTML=Array.from({length:365},()=>'<i></i>').join('');
+  $('#s1 h3').style.opacity=0;$('#s1p').style.opacity=0;
+  later(()=>{fg.style.transition='stroke-dashoffset 1.4s cubic-bezier(.4,0,.2,1)';fg.style.strokeDashoffset=0},60);
+  let p=0;IV.push(setInterval(()=>{p=Math.min(100,p+4);pct.textContent=p+'%';if(p>=100)IV.forEach(clearInterval)},55));
+  later(()=>{calc.classList.add('off');rev.classList.add('on');
+    const cells=[...yr.children];const order=cells.map((_,i)=>i).slice(0,d);
+    const dur=1500,steps=d;let k=0;
+    const iv=setInterval(()=>{if(k>=steps){clearInterval(iv);return}cells[order[k]].classList.add('lost');k++;dn.textContent=k},dur/steps);IV.push(iv);
+    later(()=>{$('#s1 h3').style.transition='opacity .5s';$('#s1p').style.transition='opacity .5s .15s';$('#s1 h3').style.opacity=1;$('#s1p').style.opacity=1},dur+150);
+  },1600);
+}
+const NOTIF={ig:['Instagram','Riya sent you a reel'],yt:['YouTube','New video from a channel you watch'],bgmi:['BGMI','Your squad is waiting. Join now'],ff:['Free Fire','Event ends tonight. Claim your reward'],snap:['Snapchat','Aman sent you a snap'],x:['X','Trending in India right now'],reddit:['Reddit','Hot posts in your feed'],netflix:['Netflix','The next episode is out'],fb:['Facebook','You have new notifications']};
+function pingScene(el,calm){
+  const apps=storyApps(), n=apps.length;
+  el.innerHTML=`<div class="ping ${calm?'instant':''}"><div class="halo"></div><div class="stack">${apps.map((a,i)=>`<div class="ncard" style="z-index:${i+1}">${icon(a)}<div><b>${NOTIF[a][0]}</b><span>${NOTIF[a][1]}</span></div><span class="t">now</span></div>`).join('')}</div><div class="count"></div><div class="mascot">${regaSVG('reading')}</div><div class="think"><i></i><i></i><div class="tb"></div></div><div class="held"><span class="lk">${lockSVG()}</span><span class="ics">${apps.map(a=>icon(a)).join('')}</span><small>Blocked while you study</small></div></div>`;
+  const root=el.firstChild,cards=[...el.querySelectorAll('.ncard')],rega=el.querySelector('svg.rega'),think=el.querySelector('.think'),tb=think.querySelector('.tb'),cnt=el.querySelector('.count');
+  const show=k=>cards.forEach((c,i)=>{const d=k-i;c.dataset.d=d<0?9:Math.min(d,3)});
+  if(!calm){
+    apps.forEach((a,k)=>later(()=>{
+      show(k);
+      rega.classList.add('glance');later(()=>rega.classList.remove('glance'),900);
+      think.classList.remove('on');tb.innerHTML=icon(a);void think.offsetWidth;later(()=>think.classList.add('on'),220);
+    },450+k*1250));
+    later(()=>{cnt.textContent=`${n} pings. Your mind is already on your phone.`;cnt.classList.add('on')},450+n*1250);
+  }else{
+    show(n-1);tb.innerHTML=icon(apps[n-1]);think.classList.add('on');
+    requestAnimationFrame(()=>requestAnimationFrame(()=>root.classList.remove('instant')));
+    [...cards].reverse().forEach((c,i)=>later(()=>c.classList.add('tuck'),650+i*170));
+    later(()=>think.classList.remove('on'),700);
+    const t2=650+n*170+300;
+    later(()=>el.querySelector('.held').classList.add('on'),t2);
+    el.querySelectorAll('.held .appicon').forEach((ic,i)=>later(()=>ic.classList.add('in'),t2+200+i*120));
+    later(()=>{el.querySelector('.halo').classList.add('on');rega.classList.add('cheer');later(()=>rega.classList.remove('cheer'),900)},t2+250+n*120);
+  }
+}
+const NPOS=[[-8,0],[196,34],[-8,96],[196,146],[-8,196]];
+function busyScene(el,calm){
+  const apps=storyApps();
+  const list=[...apps,apps[0]].slice(0,5);
+  let html=`<div class="busy"><div class="shield"><div class="glow"></div><svg viewBox="0 0 200 200"><circle cx="100" cy="100" r="98"/></svg></div><div class="mascot">${regaSVG('reading distracted')}</div>`;
+  html+=list.map((a,i)=>`<div class="notif ${calm?'on':''}" style="left:${NPOS[i][0]}px;top:${NPOS[i][1]}px">${icon(a)}<div><b>${NOTIF[a][0]}</b><span>${NOTIF[a][1]}</span></div></div>`).join('');
+  html+=`<div class="dock">`+apps.map((a,i)=>`<div class="dk">${icon(a)}<span class="badge">${calm?[24,9,99,5][i]:1}</span><span class="stamp">${lockSVG()}</span></div>`).join('')+`</div></div>`;
+  el.innerHTML=html;
+  const ns=[...el.querySelectorAll('.notif')],bs=[...el.querySelectorAll('.badge')],dks=[...el.querySelectorAll('.dk')],rega=el.querySelector('svg.rega');
+  if(!calm){
+    ns.forEach((n,i)=>later(()=>{n.classList.add('on');const b=bs[i%bs.length];b.textContent=(+b.textContent||0)+1;b.classList.remove('bump');b.offsetWidth;b.classList.add('bump')},350+i*520));
+    IV.push(setInterval(()=>{const b=bs[Math.floor(Math.random()*bs.length)];let v=b.textContent==='99+'?99:+b.textContent;v=Math.min(99,v+1+Math.floor(Math.random()*3));b.textContent=v>=99?'99+':v;b.classList.remove('bump');b.offsetWidth;b.classList.add('bump')},420));
+  }else{
+    rega.classList.remove('reading');rega.classList.add('reading');
+    ns.forEach((n,i)=>later(()=>n.classList.add('gone'),500+i*180));
+    dks.forEach((d,i)=>later(()=>d.classList.add('locked'),1500+i*260));
+    later(()=>{el.querySelector('.dock').classList.add('sealed');el.querySelector('.shield').classList.add('on');rega.classList.remove('distracted')},1500+dks.length*260+200);
+    later(()=>{rega.classList.add('cheer');later(()=>rega.classList.remove('cheer'),900)},1500+dks.length*260+900);
+  }
+}
+
+/* ---------------- app picker ---------------- */
+function renderGrid(){
+  $('#appgrid').innerHTML=GRID.slice(0,8).map(a=>`<button class="app ${S.apps.has(a)?'sel':''}" data-a="${a}">${icon(a)}<span class="tick"></span>${APPS[a].n}</button>`).join('');
+  renderTray(false);
+}
+function renderTray(bump=true){
+  const t=$('#tray');t.querySelectorAll('.appicon').forEach(e=>e.remove());
+  const lbl=t.querySelector('.lbl');
+  [...S.apps].forEach(a=>lbl.insertAdjacentHTML('beforebegin',icon(a)));
+  const n=S.apps.size;
+  $('#appsNext').disabled=n===0;
+  $('#appsNext').textContent=n?`Block ${n} app${n>1?'s':''}`:'Pick at least 1 app';
+  if(bump){t.classList.remove('bump');t.offsetWidth;t.classList.add('bump')}
+}
+$('#appgrid').addEventListener('click',e=>{
+  const b=e.target.closest('.app');if(!b)return;
+  const a=b.dataset.a, ic=b.querySelector('.appicon');
+  if(S.apps.has(a)){S.apps.delete(a);b.classList.remove('sel');renderTray(false);return}
+  S.apps.add(a);b.classList.add('sel','justsel');setTimeout(()=>b.classList.remove('justsel'),500);
+  // fly a copy of the icon into the tray
+  const r1=ic.getBoundingClientRect(), tray=$('#tray').getBoundingClientRect();
+  const f=document.createElement('div');f.className='flyer appicon '+APPS[a].c;f.innerHTML=APPS[a].g;
+  Object.assign(f.style,{left:r1.left+'px',top:r1.top+'px',width:r1.width+'px',height:r1.height+'px'});
+  document.body.appendChild(f);
+  const scale=(36/62);
+  const tx=tray.left+16+(S.apps.size-1)*44*(tray.width/346)-r1.left, ty=tray.top+tray.height/2-r1.height/2-r1.top;
+  f.animate([{transform:'translate(0,0) scale(1)'},{transform:`translate(${tx*0.5}px,${ty*0.5-60}px) scale(.85)`,offset:.5},{transform:`translate(${tx}px,${ty}px) scale(${scale})`}],{duration:620,easing:'cubic-bezier(.4,0,.2,1)'}).onfinish=()=>{f.remove();renderTray(true)};
+  react('nod');
+});
+
+/* ---------------- permissions (simulated) ---------------- */
+let permStep=1;
+const PERMS={1:['Usage access','Allow apps to track which other apps you use'],2:['Display over other apps','Allow apps to appear on top of other apps']};
+$('#permBtn').addEventListener('click',()=>{
+  if(permStep>2){go('focus');return}
+  $('#setTitle').textContent=PERMS[permStep][0];$('#setSub').textContent=PERMS[permStep][1];
+  $('#setSw').classList.remove('on');$('#setState').textContent='Not allowed';
+  $('#settings').classList.add('on');
+});
+$('#setRow').addEventListener('click',()=>{
+  $('#setSw').classList.add('on');$('#setState').textContent='Allowed';
+  setTimeout(()=>{
+    $('#settings').classList.remove('on');
+    const p=$('#p'+permStep);p.classList.add('done');p.classList.remove('now');p.querySelector('.st').textContent='On';
+    p.querySelector('.n').innerHTML='<svg viewBox="0 0 16 16" width="16" height="16"><path d="M3.5 8.5l3 3 6-7" stroke="#14240A" stroke-width="2.2" fill="none" stroke-linecap="round"/></svg>';
+    react('nod');
+    permStep++;
+    if(permStep===2){$('#p2').classList.add('now');$('#permBtn').textContent='Turn on step 2'}
+    else{$('#permBtn').textContent='Start my first focus';$$('#perm svg.rega').forEach(s=>{s.classList.add('cheer');setTimeout(()=>s.classList.remove('cheer'),900)})}
+  },550);
+});
+
+/* ---------------- focus + block ---------------- */
+let timer=null,left=120,sheetT=null;
+const CIRC=2*Math.PI*130;
+function fmt(s){return Math.floor(s/60)+':'+String(s%60).padStart(2,'0')}
+function examLabel(){return S.prep==='yes'&&S.exam?(S.exam==='your exam'?'exam prep':S.exam+' prep'):'your study time'}
+$('#startFocus').addEventListener('click',()=>{
+  if(timer)return;
+  $('#startFocus').style.opacity=0;$('#startFocus').style.pointerEvents='none';
+  $('#focusLabel').textContent='Focusing';
+  $('#focusMsg').textContent=`${S.apps.size} app${S.apps.size>1?'s are':' is'} blocked until the timer ends.`;
+  timer=setInterval(()=>{left--;tick();if(left<=0){clearInterval(timer);timer=null;go('done')}},1000);
+  sheetT=setTimeout(()=>$('#trySheet').classList.add('on'),2600);
+});
+function tick(){$('#clock').textContent=fmt(left);$('#ringFg').style.strokeDashoffset=CIRC*(1-left/120);$('#blockMsg').textContent=`It's study time. ${fmt(left)} left on ${examLabel()}.`}
+$('#openIg').addEventListener('click',()=>{
+  $('#trySheet').classList.remove('on');
+  $('#iglaunch').innerHTML=APPS.ig.g;$('#iglaunch').classList.add('on');
+  setTimeout(()=>{$('#blockscr').classList.add('on');setTimeout(()=>react('shake'),450)},650);
+});
+$('#backStudy').addEventListener('click',()=>{
+  $('#blockscr').classList.remove('on');$('#iglaunch').classList.remove('on');
+  // speed up the rest of the demo session
+  setTimeout(()=>{clearInterval(timer);timer=setInterval(()=>{left=Math.max(0,left-6);tick();if(left<=0){clearInterval(timer);timer=null;setTimeout(()=>go('done'),500)}},60)},700);
+});
+
+/* ---------------- done + schedule ---------------- */
+function onTod(){$('#setTimer').disabled=false;const t=$('#done .opt.sel small').textContent;$('#setTimer').textContent=`Start every day at ${t}`}
+$('#setTimer').addEventListener('click',()=>{if(VER===1){go('end');return}$('#scrim').classList.add('on');$('#android').classList.add('on')});
+function finish(allowed){
+  $('#scrim').classList.remove('on');$('#android').classList.remove('on');
+  const t=$('#done .opt.sel small')?.textContent||'';
+  $('#endMsg').textContent=allowed?`I'll remind you at ${t} and block your apps while you study.`:`Your focus starts at ${t}. Open Regain then and I'll block your apps.`;
+  setTimeout(()=>go(VER===2?'plan':'end'),300);
+}
+$('#allowN').addEventListener('click',()=>finish(true));
+$('#denyN').addEventListener('click',()=>finish(false));
+$('#later').addEventListener('click',()=>{S.tod=null;go(VER===2?'plan':'end')});
+
+/* ---------------- V1 summary ---------------- */
+function summaryScene(){
+  const d=DAYS[S.time]||46, ex=S.prep==='yes'&&S.exam?(S.exam==='your exam'?'your exam':S.exam):null;
+  const TT={Morning:'7:00 AM',Afternoon:'2:00 PM',Evening:'6:00 PM',Night:'8:00 PM'}, t=S.tod?TT[S.tod]:null;
+  const wb=$('#winback');wb.classList.remove('won');
+  $('#wbDays').textContent=d+' days';$('#wbText').textContent='lost to your phone each year';$('#wbRange').textContent=dayRange(d);
+  $('#wbLost').style.width=(d/365*100)+'%';const w=$('#wbWon');w.style.transition='none';w.style.width=0;
+  const rows=[
+    `<div class="pl"><div class="ic">📚</div><div><b>${ex?'Preparing for '+ex:'Building a study habit'}</b><span>You study ${(S.hours||'2–4 hours').toLowerCase()} a day</span></div></div>`,
+    `<div class="pl"><div class="ic">🔒</div><div><b>Blocking ${S.apps.size} app${S.apps.size>1?'s':''} while you study</b><div class="apps2">${[...S.apps].map(a=>icon(a)).join('')}</div></div></div>`,
+    t?`<div class="pl"><div class="ic">⏰</div><div><b>Daily focus at ${t}</b><span>Your ${S.tod.toLowerCase()} study time</span></div></div>`
+     :`<div class="pl"><div class="ic">⏰</div><div><b>Daily focus time</b><span>Not set. Add it anytime from Home.</span></div></div>`,
+    `<div class="pl"><div class="ic">✅</div><div><b>First focus done</b><span>2 minutes, zero distractions</span></div></div>`,
+  ];
+  $('#sumcard').innerHTML=rows.join('');
+  [...$('#sumcard').children].forEach((r,i)=>later(()=>r.classList.add('on'),250+i*170));
+  later(()=>{w.style.transition='';w.style.width=(d/365*100)+'%';wb.classList.add('won');$('#wbText').textContent='to win back this year';},1100);
+  later(()=>{const r=$('#end svg.rega');r.classList.add('nod');later(()=>r.classList.remove('nod'),600)},1300);
+}
+
+/* ---------------- version switch ---------------- */
+function setVersion(v){
+  VER=v;FLOW=FLOWS[v];
+  $$('#vswitch button').forEach(b=>b.classList.toggle('on',+b.dataset.v===v));
+  $('#vtag').textContent=v===1?'V1 · Quick start · hi-fi prototype':'V2 · Personal study plan · hi-fi prototype';
+  reset();renderSteps();go('welcome',true);
+}
+$('#vswitch').addEventListener('click',e=>{const b=e.target.closest('button');if(b)setVersion(+b.dataset.v)});
+
+/* ---------------- V2: goal ---------------- */
+const NOW_W={'Less than 2 hours':18,'2–4 hours':40,'4–6 hours':60,'More than 6 hours':80};
+$('#goal [data-single]').addEventListener('pointerover',e=>{const b=e.target.closest('.opt');if(b)$('#gapWant').style.width=b.dataset.w+'%'});
+
+/* ---------------- V2: plan ---------------- */
+const TOD_TIME={Morning:'7:00 AM',Afternoon:'2:00 PM',Evening:'6:00 PM',Night:'8:00 PM'};
+function planScene(){
+  const ex=S.prep==='yes'&&S.exam?(S.exam==='your exam'?'exam':S.exam):null;
+  const b=$('#build'),w=$('#planwrap');b.classList.remove('off');w.classList.remove('on');
+  const steps=['Your study goal','Apps to block','Your daily focus time'+(S.tod?'':' (skipped)'),ex?`${ex} study tips`:'Focus tips'];
+  $('#buildList').innerHTML=steps.map(t=>`<li><span class="c"></span>${t}</li>`).join('');
+  const bar=$('#buildBar');bar.style.transition='none';bar.style.width=0;
+  later(()=>{bar.style.transition='';bar.style.width='100%'},60);
+  [...$('#buildList').children].forEach((li,i)=>later(()=>li.classList.add('ok'),450+i*480));
+  $('#planTitle').textContent=ex?`Your ${ex} plan`:'Your focus plan';
+  const appsHtml=[...S.apps].map(a=>icon(a)).join('');
+  const nowW=NOW_W[S.hours]||40, goalW=+(($('#goal .opt.sel')||{}).dataset?.w||60);
+  const t=S.tod?TOD_TIME[S.tod]:null;
+  const rows=[
+    `<div class="pl"><div class="ic">🎯</div><div><b>Study ${S.goal||'4–6 hours'} a day</b><span>Up from ${S.hours?S.hours.toLowerCase():'today'}</span><div class="mini"><i style="width:${goalW}%;background:var(--lime)"></i><i style="width:${nowW}%;background:#5A5A5F"></i></div></div></div>`,
+    `<div class="pl"><div class="ic">🔒</div><div><b>Block ${S.apps.size} apps while you study</b><div class="apps2">${appsHtml}</div></div></div>`,
+    t?`<div class="pl"><div class="ic">⏰</div><div><b>Daily focus at ${t}</b><span>${S.tod} study, with a reminder from Rega</span></div></div>`
+     :`<div class="pl"><div class="ic">⏰</div><div><b>Daily focus time</b><span>Not set yet. Add it anytime.</span></div></div>`,
+    `<div class="pl prorow"><div class="ic">🌙</div><div><b>Auto-block ${t?'every day at '+t:'on a schedule'}<span class="pro">PRO</span></b><span>No need to start a session yourself</span></div></div>`,
+    `<div class="pl prorow"><div class="ic">📈</div><div><b>Weekly report vs. your goal<span class="pro">PRO</span></b><span>See if you're getting closer to ${S.goal||'your goal'}</span></div></div>`,
+  ];
+  $('#plancard').innerHTML=rows.join('');
+  later(()=>{b.classList.add('off');w.classList.add('on');
+    const r=$('#planwrap svg.rega');r.classList.add('cheer');later(()=>r.classList.remove('cheer'),900);
+    [...$('#plancard').children].forEach((row,i)=>later(()=>row.classList.add('on'),200+i*170));
+  },2500);
+}
+
+/* ---------------- per-screen entry ---------------- */
+const enter={
+  welcome(){},
+  goal(){const nw=NOW_W[S.hours]||40;$('#gapNowBar').style.width=nw+'%';$('#gapWant').style.width='0';
+    $('#goalQ').innerHTML=`You study <em>${(S.hours||'2–4 hours').toLowerCase()}</em> now. How much do you <em>want</em> to study?`;
+    $$('#goal .opt').forEach(o=>{const w=+o.dataset.w;o.style.display=w<nw?'none':''})},
+  plan(){planScene()},
+  s1(){mathScene()},
+  s2(){pingScene($('#scene2'),false)},
+  s3(){pingScene($('#scene3'),true)},
+  apps(){if(!S.apps.size){S.pulls.forEach(p=>PULL_APPS[p].forEach(a=>S.apps.add(a)));if(!S.apps.size)['ig','yt'].forEach(a=>S.apps.add(a))}
+    [...S.apps].forEach(a=>{if(!GRID.slice(0,8).includes(a))S.apps.delete(a)});renderGrid()},
+  focus(){$('#blockedRow').innerHTML=[...S.apps].map(a=>icon(a)).join('');if(!S.apps.has('ig')){S.apps.add('ig');$('#blockedRow').insertAdjacentHTML('afterbegin',icon('ig'))}},
+  done(){const r=$('#doneRega svg');r.classList.add('cheer');setTimeout(()=>r.classList.remove('cheer'),900);
+    const sp=$('#sparks');sp.innerHTML='';sp.classList.remove('go');
+    for(let i=0;i<18;i++){const a=Math.random()*Math.PI*2,d=70+Math.random()*80;sp.insertAdjacentHTML('beforeend',`<i class="spark" style="left:50%;top:80px;--x:${Math.cos(a)*d}px;--y:${Math.sin(a)*d}px;background:${i%3?'#86D94A':'#F5F5F7'};animation-delay:${Math.random()*.15}s"></i>`)}
+    requestAnimationFrame(()=>sp.classList.add('go'))},
+  end(){summaryScene()},
+};
+
+function reset(){
+  Object.assign(S,{hours:null,goal:null,prep:null,exam:null,pulls:new Set(),time:null,apps:new Set(),tod:null});
+  T.forEach(clearTimeout);T=[];IV.forEach(clearInterval);IV=[];
+  $$('.opt.sel').forEach(o=>o.classList.remove('sel'));
+  $('#pullsNext').disabled=true;$('#pullsNext').textContent='Continue';
+  permStep=1;$$('.perm').forEach((p,i)=>{p.className='perm'+(i===0?' now':'');p.querySelector('.st').textContent='Off';p.querySelector('.n').textContent=i+1});
+  $('#permBtn').textContent='Turn on step 1';
+  clearInterval(timer);timer=null;clearTimeout(sheetT);left=120;tick();$('#clock').textContent='2:00';$('#ringFg').style.strokeDashoffset=0;
+  $('#focusLabel').textContent='Ready';$('#focusMsg').textContent="Let's try it. Just 2 minutes.";
+  $('#startFocus').style.opacity=1;$('#startFocus').style.pointerEvents='auto';
+  $('#trySheet').classList.remove('on');$('#blockscr').classList.remove('on');$('#iglaunch').classList.remove('on');
+  $('#setTimer').disabled=true;$('#setTimer').textContent='Set my daily focus';
+}
+
+/* ---------------- fit to window ---------------- */
+function fit(){const s=Math.min((innerHeight-48)/844,1);$('#stage').style.transform=`scale(${s})`;$('#stage').style.margin=`${-(844*(1-s))/2}px ${-(390*(1-s))/2}px`}
+addEventListener('resize',fit);fit();
+
+/* start */
+$('#welcome').classList.add('active');
+renderSteps();$('#why').innerHTML=`<b>${NOTES.welcome[0]}</b>${NOTES.welcome[1]}`;
+</script>
+</body>
+</html>

@@ -1,0 +1,419 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Regain onboarding — how we got here</title>
+<style>
+  :root{--ink:#1d1d1f;--mid:#6e6e73;--soft:#a1a1a6;--line:#d2d2d7;--fill:#ececef;--fill2:#f5f5f7;--hl:#7cc242}
+  *{box-sizing:border-box;margin:0}
+  body{font:14px/1.45 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;color:var(--ink);background:#fafafa;padding:40px 32px 80px}
+  header{max-width:980px}
+  h1{font-size:26px;letter-spacing:-.01em}
+  header>p{color:var(--mid);margin-top:8px;max-width:780px}
+  .story{margin-top:20px;background:#fff;border:1px solid var(--line);border-radius:16px;padding:16px 18px;max-width:900px;display:grid;grid-template-columns:auto 1fr;gap:16px;align-items:start}
+  .avatar{width:56px;height:56px;border-radius:50%;background:var(--fill);border:1.5px solid var(--ink);display:flex;align-items:center;justify-content:center;font-weight:700}
+  .story h3{font-size:15px}
+  .story p{color:var(--mid);margin-top:4px}
+  .story q{display:block;margin-top:8px;color:var(--ink);font-style:italic}
+  .journey{display:flex;gap:0;margin-top:20px;max-width:980px}
+  .journey div{flex:1;background:#fff;border:1px solid var(--line);padding:10px 12px;font-size:12px;color:var(--mid);position:relative}
+  .journey div:first-child{border-radius:12px 0 0 12px}
+  .journey div:last-child{border-radius:0 12px 12px 0}
+  .journey b{display:block;color:var(--ink);font-size:13px}
+  .row{display:flex;gap:28px;overflow-x:auto;padding:26px 4px 10px;margin-top:10px}
+  .cell{flex:0 0 240px}
+  .phase{font-size:10px;font-weight:700;color:var(--hl);text-transform:uppercase;letter-spacing:.08em;margin-bottom:2px}
+  .step{font-size:12px;font-weight:700;margin-bottom:8px;display:flex;justify-content:space-between;gap:6px}
+  .step em{font-style:normal;color:var(--soft);font-weight:500;font-size:11px}
+  .thinks{margin-top:10px;font-size:12px;font-style:italic;color:var(--ink);background:var(--fill2);border-radius:10px;padding:7px 9px}
+  .thinks::before{content:"Rohan: ";font-style:normal;font-weight:700}
+  .why{margin-top:6px;font-size:12px;color:var(--mid)}
+  .why::before{content:"Why: ";color:var(--ink);font-weight:600}
+  .motion{margin-top:6px;font-size:12px;background:#fff;border:1px dashed var(--line);border-radius:8px;padding:6px 8px}
+  .motion::before{content:"Motion: ";font-weight:600}
+
+  .ph{width:240px;height:490px;border:2px solid var(--ink);border-radius:30px;background:#fff;position:relative;overflow:hidden;display:flex;flex-direction:column;padding:30px 14px 14px}
+  .ph::before{content:"";position:absolute;top:9px;left:50%;width:54px;height:6px;border-radius:9px;background:var(--ink);transform:translateX(-50%);z-index:5}
+  .ph.branch{border-style:dashed;border-color:var(--soft)}
+  .ph.aha{box-shadow:0 0 0 4px #fff,0 0 0 6px var(--hl)}
+  .ph.dark{background:#161618;color:#fff}
+  .grow{flex:1}
+  .center{display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;gap:10px}
+  .prog{display:flex;gap:4px;margin-bottom:14px}
+  .prog i{flex:1;height:4px;border-radius:4px;background:var(--fill)}
+  .prog i.on{background:var(--ink)}
+  .ph.dark .prog i{background:#3a3a3c}.ph.dark .prog i.on{background:#fff}
+  .rega{width:38px;height:38px;border-radius:50%;border:1.5px solid var(--ink);flex:0 0 auto;position:relative;background:var(--fill2)}
+  .rega::after{content:"";position:absolute;left:9px;top:13px;width:18px;height:5px;border-left:4px solid var(--ink);border-right:4px solid var(--ink)}
+  .rega.mid{width:60px;height:60px}
+  .rega.mid::after{left:15px;top:22px;width:28px;height:8px;border-left-width:6px;border-right-width:6px}
+  .rega.big{width:84px;height:84px}
+  .rega.big::after{left:22px;top:30px;width:38px;height:10px;border-left-width:8px;border-right-width:8px}
+  .ph.dark .rega{border-color:#fff;background:#2c2c2e}.ph.dark .rega::after{border-color:#fff}
+  .say{display:flex;gap:8px;align-items:flex-start;margin-bottom:12px}
+  .bub{background:var(--fill);border-radius:12px;padding:8px 10px;font-size:11.5px;line-height:1.35}
+  .opt{border:1.5px solid var(--line);border-radius:10px;padding:11px 10px;font-size:12px;margin-bottom:6px;display:flex;justify-content:space-between;align-items:center}
+  .opt.sel{border-color:var(--ink);background:var(--fill2);font-weight:600}
+  .opt.quiet{border-style:dashed;color:var(--mid)}
+  .radio{width:13px;height:13px;border-radius:50%;border:1.5px solid var(--soft)}
+  .opt.sel .radio{border:4px solid var(--ink)}
+  .grid2{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin-bottom:6px}
+  .grid2 .opt{justify-content:center;margin:0;padding:15px 0;font-weight:600;font-size:13px}
+  .chips{display:flex;flex-wrap:wrap;gap:6px}
+  .chip{border:1.5px solid var(--line);border-radius:999px;padding:6px 10px;font-size:11px}
+  .chip.sel{border-color:var(--ink);background:var(--ink);color:#fff}
+  .btn{background:var(--ink);color:#fff;text-align:center;border-radius:999px;padding:11px;font-size:12px;font-weight:600}
+  .ph.dark .btn{background:#fff;color:var(--ink)}
+  .link{text-align:center;font-size:10.5px;color:var(--mid);margin-top:8px;text-decoration:underline}
+  .title{font-size:16px;font-weight:700;line-height:1.25}
+  .small{font-size:11px;color:var(--mid)}
+  .ph.dark .small{color:#aeaeb2}
+  .tiny{font-size:10px;color:var(--mid)}
+  .ph.dark .prog{margin-right:34px}
+  .skip{position:absolute;top:34px;right:14px;font-size:10px;color:#aeaeb2}
+  .dots{display:flex;gap:5px;justify-content:center;margin:10px 0}
+  .dots i{width:6px;height:6px;border-radius:50%;background:#3a3a3c}.dots i.on{background:#fff;width:16px;border-radius:4px}
+
+  .ico{width:40px;height:40px;border-radius:11px;border:1.5px solid var(--ink);background:#fff;position:relative;display:flex;align-items:flex-end;justify-content:center;font-size:8px;color:var(--mid);padding-bottom:2px}
+  .ph.dark .ico{background:#2c2c2e;border-color:#8e8e93;color:#aeaeb2}
+  .ico.lock::after{content:"";position:absolute;top:-6px;right:-6px;width:16px;height:16px;border-radius:5px;background:var(--hl);border:2px solid #161618}
+  .ico.sel::after{content:"✓";position:absolute;top:-6px;right:-6px;width:17px;height:17px;border-radius:50%;background:var(--ink);color:#fff;font-size:10px;display:flex;align-items:center;justify-content:center;border:2px solid #fff}
+  .ico.faded{opacity:.35}
+  .appgrid{display:grid;grid-template-columns:repeat(4,1fr);gap:14px 8px;justify-items:center}
+  .tray{border:1.5px dashed var(--soft);border-radius:12px;padding:8px;display:flex;gap:6px;align-items:center;min-height:44px;margin-top:10px}
+  .tray .ico{width:26px;height:26px;border-radius:8px;font-size:0}
+  .tray .tiny{margin-left:auto}
+
+  /* story art placeholders */
+  .scene{width:100%;height:190px;border-radius:14px;border:1.5px dashed #48484a;position:relative;margin:6px 0 10px}
+  .clock{position:absolute;left:50%;top:50%;width:70px;height:70px;margin:-35px 0 0 -35px;border-radius:50%;border:2px solid #fff}
+  .clock::after{content:"";position:absolute;left:33px;top:10px;width:2px;height:26px;background:#fff}
+  .orbit{position:absolute}
+  .pull{position:absolute;border-top:1.5px dashed #8e8e93;transform-origin:left}
+  .shield{position:absolute;left:50%;top:50%;width:84px;height:96px;margin:-48px 0 0 -42px;border:2px solid var(--hl);border-radius:40px 40px 44px 44px / 30px 30px 60px 60px}
+  .proof{display:flex;gap:6px;justify-content:center;margin-top:4px}
+  .proof span{font-size:10px;border:1px solid #48484a;border-radius:999px;padding:3px 8px;color:#aeaeb2}
+
+  .perm{display:flex;gap:8px;align-items:center;border:1.5px solid var(--line);border-radius:12px;padding:10px;margin-bottom:6px;font-size:11px}
+  .num{width:20px;height:20px;border-radius:50%;background:var(--ink);color:#fff;font-size:10px;font-weight:700;display:flex;align-items:center;justify-content:center;flex:0 0 auto}
+  .ring{width:150px;height:150px;border-radius:50%;border:6px solid var(--fill);border-top-color:var(--ink);display:flex;flex-direction:column;align-items:center;justify-content:center}
+  .ring b{font-size:28px}
+  .blocked{position:absolute;inset:0;background:#161618;color:#fff;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;padding:22px;text-align:center}
+  .blocked .rega{border-color:#fff;background:#2c2c2e}.blocked .rega::after{border-color:#fff}
+  .blocked .btn{background:#fff;color:var(--ink);align-self:stretch}
+
+  .changes{margin-top:56px;max-width:980px}
+  .changes h2{font-size:19px}
+  table{border-collapse:collapse;margin-top:12px;width:100%;background:#fff;font-size:12.5px}
+  th,td{border:1px solid var(--line);padding:8px 10px;text-align:left;vertical-align:top}
+  th{background:var(--fill2)}
+  td .y{color:var(--ink);font-weight:700}
+  td .n{color:var(--soft)}
+
+  .toc{display:flex;gap:8px;flex-wrap:wrap;margin-top:24px}
+  .toc a{font-size:12px;color:var(--ink);text-decoration:none;background:#fff;border:1px solid var(--line);border-radius:999px;padding:5px 12px}
+  .vh{font-size:20px;margin-top:52px}
+  .vh span{font-size:12px;font-weight:600;color:var(--hl);margin-left:8px}
+  .vsub{color:var(--mid);margin-top:4px;max-width:860px}
+  .stats{display:flex;gap:10px;margin-top:10px;flex-wrap:wrap}
+  .stat{background:#fff;border:1px solid var(--line);border-radius:999px;padding:4px 12px;font-size:12px;color:var(--mid)}
+  .stat b{color:var(--ink)}
+  .same{height:490px;border:2px dashed var(--line);border-radius:30px;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;gap:6px;color:var(--mid);font-size:12px;padding:20px}
+  .same b{color:var(--ink);font-size:13px}
+  .feat{display:inline-block;font-size:9px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;border:1.5px solid var(--hl);color:#3d7a12;border-radius:999px;padding:2px 8px;margin-bottom:8px;align-self:flex-start}
+  .tod{display:grid;grid-template-columns:1fr 1fr;gap:6px}
+  .tod .opt{flex-direction:column;align-items:flex-start;gap:2px;margin:0}
+  .tod .opt span{font-size:10px;color:var(--mid);font-weight:400}
+  .chk{width:13px;height:13px;border-radius:4px;border:1.5px solid var(--soft)}
+  .opt.sel .chk{background:var(--ink);border-color:var(--ink)}
+  .plan{border:1.5px solid var(--ink);border-radius:16px;padding:12px;display:flex;flex-direction:column;gap:9px}
+  .plan .li{display:flex;gap:8px;align-items:flex-start;font-size:11px}
+  .plan .li i{width:18px;height:18px;border-radius:6px;background:var(--fill);flex:0 0 auto}
+  .plan .li b{display:block;font-size:11.5px}
+  .pro{font-size:8.5px;font-weight:700;border:1px solid var(--ink);border-radius:4px;padding:0 4px;margin-left:4px;vertical-align:1px}
+  .home{position:absolute;inset:0;background:#2a2a2c;display:flex;flex-direction:column;align-items:center;padding:36px 14px 14px;color:#fff}
+  .home .pillbar{border:1px solid #555;border-radius:999px;padding:6px 12px;font-size:10px;color:#ccc}
+  .home .clk{margin-top:40px;width:140px;height:140px;border-radius:50%;border:2px solid #777;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;font-size:10px;color:#bbb}
+  .home .clk b{font-size:26px;color:#fff}
+  .home .bot{margin-top:auto;display:flex;justify-content:space-between;width:100%;align-items:center}
+  .home .bot i{width:34px;height:34px;border-radius:50%;border:1px solid #777}
+  .spot{position:absolute;border-radius:999px;box-shadow:0 0 0 999px #000000b8;border:2px solid var(--hl)}
+  .tip{position:absolute;left:14px;right:14px;background:#fff;color:var(--ink);border-radius:12px;padding:9px 10px;font-size:11px}
+  .tip b{display:block;font-size:12px}
+  .tip .tiny{margin-top:4px;display:flex;justify-content:space-between}
+  .state-tag{font-size:10px;font-weight:700;color:var(--mid);text-transform:uppercase;letter-spacing:.06em}
+  .btn.off{background:var(--fill);color:var(--soft)}
+</style>
+</head>
+<body>
+<style>
+  .flapc{width:100px;height:116px;border-radius:12px;background:#f5f5f7;position:relative;overflow:hidden;color:var(--ink);display:flex;flex-direction:column;align-items:center;margin:0 auto}
+  .flapc b{width:100%;background:#8e8e93;color:#fff;font-size:10px;text-align:center;padding:6px 0;letter-spacing:.14em}
+  .flapc span{font-size:42px;font-weight:800;margin-top:10px;line-height:1}
+  .flapc em{font-style:normal;font-size:9px;color:var(--mid);margin-top:5px}
+  .flapc::after{content:"";position:absolute;left:0;right:0;top:57px;height:2px;background:#161618}
+  .flapwrap{position:relative;width:100px;margin:0 auto}
+  .flapwrap .ghost{position:absolute;left:4px;right:4px;top:-12px;height:58px;border-radius:12px 12px 0 0;border:1.5px dashed #8e8e93;transform:perspective(220px) rotateX(48deg);transform-origin:bottom}
+  .rings{position:absolute;top:-6px;left:0;right:0;display:flex;justify-content:space-between;padding:0 24px;z-index:3}
+  .rings i{width:6px;height:12px;border-radius:3px;background:#636366}
+  .lbar{width:120px;height:3px;border-radius:3px;background:#3a3a3c;margin:12px auto 0;position:relative}
+  .lbar::after{content:"";position:absolute;left:0;top:0;bottom:0;width:60%;background:#fff;border-radius:3px}
+  .big46{font-size:34px;font-weight:800;text-align:center;line-height:1}
+  .big46 small{font-size:13px;margin-left:3px}
+  .cal12{display:grid;grid-template-columns:repeat(4,max-content);justify-content:center;gap:7px 9px;margin-top:8px}
+  .cal12 .m small{display:block;font-size:7px;color:#8e8e93;margin-bottom:2px;letter-spacing:.05em}
+  .cal12 .m small.l{color:#fff;font-weight:700}
+  .cal12 .m div{display:grid;grid-template-columns:repeat(7,4px);gap:1.5px}
+  .cal12 .m i{width:4px;height:4px;border-radius:1px;background:#3a3a3c}
+  .cal12 .m i.e{visibility:hidden}
+  .cal12 .m i.l{background:#fff}
+  .pile{position:relative;height:100px;margin:2px 0 4px}
+  .nt{position:absolute;left:0;right:0;height:32px;border-radius:9px;background:#2c2c2e;border:1px solid #48484a;display:flex;align-items:center;gap:6px;padding:0 7px;font-size:8.5px;color:#d1d1d6}
+  .nt i{width:17px;height:17px;border-radius:5px;border:1px solid #8e8e93;flex:0 0 auto}
+  .nt b{font-weight:700;color:#fff;margin-right:3px}
+  .nt:nth-child(1){top:66px;transform:scale(.88) rotate(-1deg);filter:brightness(.55)}
+  .nt:nth-child(2){top:44px;transform:scale(.92) rotate(1.3deg);filter:brightness(.7)}
+  .nt:nth-child(3){top:22px;transform:scale(.96) rotate(-1deg);filter:brightness(.85)}
+  .nt:nth-child(4){top:0}
+  .readr{position:relative;width:70px;margin:0 auto}
+  .readr .book{width:34px;height:13px;background:#fff;border-radius:2px;margin:-12px auto 0;position:relative;border:1px solid #161618}
+  .readr .book::before,.readr .book::after{content:"";position:absolute;top:2px;width:8px;height:9px;border-radius:4px;background:#636366}
+  .readr .book::before{left:-5px}.readr .book::after{right:-5px}
+  .thought{position:absolute;right:-24px;top:-10px;width:26px;height:26px;border-radius:50%;border:1.5px solid #8e8e93;background:#2c2c2e;display:flex;align-items:center;justify-content:center}
+  .thought i{width:13px;height:13px;border-radius:4px;border:1px solid #aeaeb2}
+  .thought::after{content:"";position:absolute;left:-7px;bottom:-5px;width:6px;height:6px;border-radius:50%;border:1.5px solid #8e8e93}
+  .pillk{display:flex;align-items:center;gap:6px;border:1.5px solid var(--hl);border-radius:12px;padding:5px 8px;font-size:9.5px;color:#fff;margin:6px auto 0;width:max-content}
+  .pillk .lk{width:16px;height:16px;border-radius:5px;background:var(--hl)}
+  .pillk .ic{display:flex}.pillk .ic i{width:14px;height:14px;border-radius:4px;border:1px solid #636366;background:#3a3a3c;margin-left:-3px}
+  .glow{position:absolute;left:50%;top:50%;width:120px;height:120px;margin:-60px 0 0 -60px;border-radius:50%;border:1.5px dashed var(--hl);opacity:.6}
+  .sheetw{position:absolute;left:0;right:0;bottom:0;background:#fff;border-top:1.5px solid var(--ink);border-radius:18px 18px 0 0;padding:12px 14px 14px;text-align:center;display:flex;flex-direction:column;gap:6px}
+  .sheetw .grab{width:30px;height:4px;border-radius:4px;background:var(--line);margin:0 auto}
+  .brow{display:flex;gap:5px;justify-content:center;margin-top:10px}
+  .brow .ico{width:22px;height:22px;border-radius:7px;font-size:0}
+  .win{border:1.5px solid var(--line);border-radius:12px;padding:8px 10px;margin-bottom:8px}
+  .win b{font-size:17px}
+  .win .bar{height:6px;border-radius:6px;background:var(--fill);margin-top:6px;position:relative}
+  .win .bar::after{content:"";position:absolute;left:0;top:0;bottom:0;width:13%;border-radius:6px;background:var(--hl)}
+  .win .tiny{display:flex;justify-content:space-between;margin-top:3px}
+  .mini-ico{display:inline-flex;gap:3px;margin-right:6px}
+  .mini-ico i{width:14px;height:14px;border-radius:4px;background:#c7c7cc}
+  .opt .lead{display:flex;align-items:center}
+  .ph .ttl{font-size:15px;font-weight:700;line-height:1.25}
+  .ph.dark .em{color:var(--hl)}
+  .evo-link{display:inline-block;margin-top:14px;font-size:13px;font-weight:600;color:var(--ink);background:#fff;border:1.5px solid var(--ink);border-radius:999px;padding:7px 14px;text-decoration:none}
+  .final-tag{display:inline-block;font-size:11px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;background:var(--hl);color:#14240a;border-radius:999px;padding:3px 10px;margin-bottom:10px}
+</style>
+<style>
+  .tl{display:flex;margin-top:22px;max-width:1100px;overflow-x:auto}
+  .tl a{flex:1;min-width:110px;text-decoration:none;color:var(--mid);font-size:11.5px;padding:10px 10px 8px;border-top:3px solid var(--line);position:relative}
+  .tl a b{display:block;color:var(--ink);font-size:12.5px}
+  .tl a::before{content:"";position:absolute;left:10px;top:-8px;width:11px;height:11px;border-radius:50%;background:#fafafa;border:3px solid var(--line)}
+  .tl a.fin{border-top-color:var(--hl)}.tl a.fin::before{border-color:var(--hl);background:var(--hl)}
+  .stage{margin-top:46px;max-width:1100px;background:#fff;border:1px solid var(--line);border-radius:18px;padding:20px 22px}
+  .stage h2{font-size:19px;display:flex;align-items:baseline;gap:10px;flex-wrap:wrap}
+  .stage h2 .n{font-size:12px;font-weight:700;color:#fff;background:var(--ink);border-radius:999px;padding:2px 9px}
+  .stage h2 a{font-size:12px;font-weight:600;color:var(--ink)}
+  .stage.fin{border:2px solid var(--hl)}
+  .stage.fin h2 .n{background:var(--hl);color:#14240a}
+  .cols{display:grid;grid-template-columns:repeat(3,1fr);gap:16px;margin-top:14px}
+  .cols h4{font-size:11px;letter-spacing:.06em;text-transform:uppercase;color:var(--mid);margin-bottom:6px}
+  .cols ul{padding-left:16px;font-size:13px}
+  .cols li{margin-bottom:4px}
+  .cols .k li::marker{content:"✓  ";color:#3d7a12}
+  .cols .d li::marker{content:"✕  ";color:#b33}
+  .minis{display:flex;gap:18px;margin-top:16px;overflow-x:auto;padding-bottom:4px}
+  .mini{flex:0 0 auto;width:132px}
+  .mini .frame{width:132px;height:268px;overflow:hidden}
+  .mini .ph{transform:scale(.55);transform-origin:top left}
+  .mini p{font-size:11.5px;color:var(--mid);margin-top:4px}
+  .mini p b{color:var(--ink);display:block}
+  .note{font-size:13px;color:var(--mid);margin-top:8px;max-width:900px}
+  .note b{color:var(--ink)}
+  .dots365{display:grid;grid-template-columns:repeat(20,5px);gap:2px;margin:8px auto 0}
+  .dots365 i{width:5px;height:5px;border-radius:1px;background:#3a3a3c}
+  .dots365 i.l{background:#fff}
+  .dock{display:flex;gap:6px;justify-content:center;border:1.5px solid #48484a;border-radius:12px;padding:6px;margin-top:8px}
+  .dock .ico{width:24px;height:24px;font-size:0;position:relative}
+  .dock .ico::before{content:"9+";position:absolute;top:-6px;left:-6px;background:#fff;color:#161618;font-size:7px;font-weight:700;border-radius:6px;padding:0 3px}
+  .pop{position:absolute;width:88px;height:24px;border-radius:7px;background:#2c2c2e;border:1px solid #48484a}
+  .swipe{width:120px;height:150px;border:1.5px solid var(--ink);border-radius:14px;margin:12px auto 0;display:flex;align-items:center;justify-content:center;font-size:11px;transform:rotate(-6deg)}
+  .bigbar{height:10px;border-radius:6px;background:var(--fill);margin:6px 0}
+  .bigbar i{display:block;height:100%;width:70%;background:var(--ink);border-radius:6px}
+  .tearpg{width:90px;height:100px;border-radius:10px;background:#f5f5f7;margin:0 auto;position:relative;color:var(--ink);display:flex;flex-direction:column;align-items:center}
+  .tearpg b{width:100%;background:#8e8e93;color:#fff;font-size:9px;text-align:center;padding:4px 0}
+  .tearpg span{font-size:34px;font-weight:800;margin-top:6px}
+  .tearpg.fly{position:absolute;left:0;top:0;transform:perspective(200px) rotateX(-60deg) rotate(6deg);transform-origin:top;opacity:.5}
+  .sumt{margin-top:46px;max-width:1100px}
+  .sumt h2{font-size:19px}
+</style>
+
+<header>
+  <h1>How we got to the final V1</h1>
+  <p>Every round of the Regain onboarding redesign, in order: what was tried, what we learned, and what carried forward. Each round links to its own wireframes or prototype build, so the case study can show the thinking, not just the result.</p>
+  <a class="evo-link" href="index.html">← Final V1 wireframes</a>
+  <nav class="tl">
+    <a href="#s0"><b>Audit</b>Current flow</a>
+    <a href="#s1"><b>Round 1</b>3 directions</a>
+    <a href="#s2"><b>Round 2</b>Apps nap</a>
+    <a href="#s3"><b>Round 3</b>The student's order</a>
+    <a href="#s4"><b>Round 4</b>V1 · V2 · V3</a>
+    <a href="#s5"><b>Hi-fi 1</b>Rega in code</a>
+    <a href="#s6"><b>Motion pass</b>Mobbin refs</a>
+    <a href="#s7"><b>Final pass</b>Calm + summary</a>
+    <a href="#s8" class="fin"><b>Final</b>Split-flap</a>
+  </nav>
+</header>
+
+<!-- 0 -->
+<section class="stage" id="s0">
+  <h2><span class="n">0</span>Audit of the current Regain onboarding <a href="../index.html#problem">audit summary →</a></h2>
+  <p class="note">Went through the Play Store build as a new user and screen-recorded it. About <b>5 minutes</b> before the app is usable.</p>
+  <div class="cols">
+    <div><h4>Found</h4><ul><li>Several permission screens during setup, before any value</li><li>Long exam list with categories and a search bar</li><li>Guilt- and comparison-heavy story</li><li>Questions whose answers aren't used later</li><li>Sign-in before the user sees what the app does</li></ul></div>
+    <div class="k"><h4>Worth keeping</h4><ul><li>Dark theme (Gen-Z preference, helps focus)</li><li>Lime accent and the Rega mascot</li><li>The "try opening Instagram" moment</li></ul></div>
+    <div><h4>Goal set for the redesign</h4><ul><li>Onboarding only; no paywall patterns</li><li>Fewer permissions, asked later</li><li>Get to the first blocked app fast</li><li>Different from a previous candidate's public redesign</li></ul></div>
+  </div>
+</section>
+
+<!-- 1 -->
+<section class="stage" id="s1">
+  <h2><span class="n">1</span>Round 1: three directions <a href="round1.html">wireframes →</a></h2>
+  <div class="minis">
+    <div class="mini"><div class="frame"><div class="ph"><div class="prog"><i class="on"></i><i></i><i></i></div><div class="say"><div class="rega"></div><div class="bub">Let's see where your time goes</div></div><div class="title" style="font-size:14px">Yesterday</div><div class="small">Instagram</div><div class="bigbar"><i></i></div><div class="small">YouTube</div><div class="bigbar"><i style="width:45%"></i></div><div class="small">BGMI</div><div class="bigbar"><i style="width:30%"></i></div><div class="grow"></div><div class="btn">Allow usage access</div></div></div><p><b>V1 · Lean</b>2 questions, 2 permissions, real screen time</p></div>
+    <div class="mini"><div class="frame"><div class="ph"><div class="grow center"><div class="title" style="font-size:22px">5 h 12 m</div><div class="small">on your phone yesterday</div></div><div class="btn">See where it went</div></div></div><p><b>V2 · Data first</b>usage access first, numbers as the wow</p></div>
+    <div class="mini"><div class="frame"><div class="ph"><div class="say"><div class="rega"></div><div class="bub">Select your exam</div></div><div class="opt">🔍 Search exams</div><div class="opt">Medical ›</div><div class="opt">Engineering ›</div><div class="opt">Civil services ›</div><div class="grow"></div></div></div><p><b>V3 · Minimal change</b>current flow with permission fixes</p></div>
+  </div>
+  <div class="cols">
+    <div><h4>Learned</h4><ul><li>Real screen time is a strong "wow", but it needs usage access up front: the exact drop-off risk we wanted to remove</li><li>V3 changed too little to learn anything from</li><li>Search bars and "Other → more lists" add friction</li></ul></div>
+    <div class="k"><h4>Kept</h4><ul><li>Exams as a few big buttons</li><li>Focus on the first blocked app</li><li>Real screen time, as an exploration for the case study</li></ul></div>
+    <div class="d"><h4>Dropped</h4><ul><li>V3 (minimal change)</li><li>Search bar and exam categories</li><li>Permissions inside setup</li></ul></div>
+  </div>
+</section>
+
+<!-- 2 -->
+<section class="stage" id="s2">
+  <h2><span class="n">2</span>Round 2: "apps nap" <a href="round2.html">wireframes →</a></h2>
+  <div class="minis">
+    <div class="mini"><div class="frame"><div class="ph"><div class="say"><div class="rega"></div><div class="bub">Swipe right to let it nap</div></div><div class="swipe">Instagram<br>💤</div><div class="grow"></div><div class="tiny" style="text-align:center">← keep · nap →</div></div></div><p><b>V1 · Swipe to snooze</b>a swipe deck to pick apps</p></div>
+    <div class="mini"><div class="frame"><div class="ph"><div class="say"><div class="rega"></div><div class="bub">Tuck them in for…</div></div><div class="opt">25 min nap</div><div class="opt sel">1 hour nap</div><div class="opt">Until tonight</div><div class="grow"></div><div class="btn">Tuck them in</div></div></div><p><b>V2 · Apps first</b>apps → nap length → exam</p></div>
+  </div>
+  <div class="cols">
+    <div><h4>Learned</h4><ul><li>The nap metaphor was clever but made people decode it, instead of understanding blocking</li><li>The question order didn't follow how a student thinks about their day</li></ul></div>
+    <div class="k"><h4>Kept</h4><ul><li>App picking should be playful, not a list</li><li>Quick, tappable questions</li></ul></div>
+    <div class="d"><h4>Dropped</h4><ul><li>Nap / tuck-in metaphor</li><li>Swipe deck</li><li>"Practice phone" demo</li></ul></div>
+  </div>
+</section>
+
+<!-- 3 -->
+<section class="stage" id="s3">
+  <h2><span class="n">3</span>Round 3: rebuilt around the student's own order</h2>
+  <p class="note">Restarted from the order a student would naturally answer in: <b>study hours → preparing for an exam? → which exam → a story about where time goes and how Regain helps → pick apps → first focus</b>. One flow told as Rohan's story, instead of gimmicky variants. "Other exam" became just another button.</p>
+  <div class="cols">
+    <div><h4>Learned</h4><ul><li>The order clicked: each answer leads into the next</li><li>A first-timer needs a short story to understand what Regain does</li></ul></div>
+    <div class="k"><h4>Kept</h4><ul><li>The whole order, into the final</li><li>Persona + journey strip on the wireframes</li></ul></div>
+    <div><h4>Asked for next</h4><ul><li>Two more versions: one more personal, one that teaches the app</li></ul></div>
+  </div>
+</section>
+
+<!-- 4 -->
+<section class="stage" id="s4">
+  <h2><span class="n">4</span>Round 4: V1 · V2 · V3 <a href="round4.html">wireframes →</a></h2>
+  <div class="minis">
+    <div class="mini"><div class="frame"><div class="ph"><div class="say"><div class="rega"></div><div class="bub">What pulls you away the most?</div></div><div class="opt sel">Reels and shorts<span class="chk"></span></div><div class="opt sel">Games<span class="chk"></span></div><div class="opt">Chatting<span class="chk"></span></div><div class="opt">Scrolling<span class="chk"></span></div><div class="grow"></div><div class="btn">Continue</div></div></div><p><b>V1 · Quick start</b>+ "what pulls you away"</p></div>
+    <div class="mini"><div class="frame"><div class="ph"><div class="title" style="font-size:15px;margin-bottom:8px">Your plan is ready</div><div class="plan"><div class="li"><i></i><div><b>4–6 h a day</b>up from 2–4</div></div><div class="li"><i></i><div><b>Auto-block 8 PM</b><span class="pro">PRO</span></div></div><div class="li"><i></i><div><b>Weekly report</b><span class="pro">PRO</span></div></div></div><div class="grow"></div><div class="btn">Start my plan</div></div></div><p><b>V2 · Personal study plan</b>goal + plan with PRO labels</p></div>
+    <div class="mini"><div class="frame"><div class="ph" style="padding:0"><div class="home"><div class="pillbar">NEET</div><div class="clk"><b>25:00</b>Start focus</div><div class="spot" style="left:52px;top:86px;width:136px;height:136px"></div><div class="tip" style="top:240px"><b>Tap to start</b>Your apps lock till it ends<div class="tiny"><span>1 of 3</span><span>Next</span></div></div></div></div></div><p><b>V3 · Learn as you go</b>home tour with coachmarks</p></div>
+  </div>
+  <div class="cols">
+    <div><h4>Learned</h4><ul><li>"What pulls you away" is a keeper: it pre-picks apps and personalises the story</li><li>Asking time of day early feels like a form; it belongs at the end</li><li>V1 was the strongest base for hi-fi</li></ul></div>
+    <div class="k"><h4>Kept</h4><ul><li>V1 as the hero flow</li><li>V2's plan idea, later as the summary ending</li><li>States: not preparing, nothing picked, story skipped</li></ul></div>
+    <div class="d"><h4>Parked</h4><ul><li>V3 coachmark tour (post-onboarding idea)</li><li>V2 built later in hi-fi as an alternative, not the final</li></ul></div>
+  </div>
+</section>
+
+<!-- 5 -->
+<section class="stage" id="s5">
+  <h2><span class="n">5</span>Hi-fi 1: Rega in code <a href="../prototype/v1-before-motion.html">build →</a></h2>
+  <p class="note">An interactive coded prototype instead of static frames, so motion could be judged for real: a vector Rega (bob, blink, wave, nod, cheer), dark theme, the full V1 flow and the "try opening Instagram" block.</p>
+  <div class="cols">
+    <div><h4>Learned</h4><ul><li>The flow worked end to end</li><li>The story screens needed richer motion to land "you're losing time" and "Regain blocks it"</li></ul></div>
+    <div class="k"><h4>Kept</h4><ul><li>Rega and his expressions</li><li>Coded prototype as the hi-fi medium</li></ul></div>
+    <div><h4>Next</h4><ul><li>Research motion references on Mobbin</li></ul></div>
+  </div>
+</section>
+
+<!-- 6 -->
+<section class="stage" id="s6">
+  <h2><span class="n">6</span>Motion pass: inspired by Mobbin <a href="../prototype/v2-before-final.html">build →</a></h2>
+  <p class="note">References: Jomo's "Let's do the math", Opal's "a part-time job" framing, Forest's Time Guard, FocusFlight. Added a "time on these apps" question to power the math. V2 (personal plan) was also built here as a switchable alternative.</p>
+  <div class="minis">
+    <div class="mini"><div class="frame"><div class="ph dark"><div class="grow center"><div class="big46" style="font-size:30px;font-weight:800">46 days</div><div class="dots365" id="rnd"></div></div></div></div><p><b>Do the math</b>365 dots, lost days scattered at random</p></div>
+    <div class="mini"><div class="frame"><div class="ph dark"><div style="position:relative;height:200px"><div class="pop" style="left:0;top:0"></div><div class="pop" style="right:0;top:24px"></div><div class="rega mid" style="position:absolute;left:50%;top:60px;margin-left:-30px"></div><div class="pop" style="left:0;top:90px"></div><div class="pop" style="right:0;top:120px"></div><div class="pop" style="left:0;top:150px"></div></div><div class="dock"><div class="ico"></div><div class="ico"></div><div class="ico"></div><div class="ico"></div></div></div></div><p><b>Busy mind</b>pop-ups all over, badges climbing</p></div>
+    <div class="mini"><div class="frame"><div class="ph"><div class="say"><div class="rega"></div><div class="bub">Last step! Android needs your OK</div></div><div class="perm"><span class="num">1</span>See when a blocked app opens</div><div class="perm"><span class="num">2</span>Show the block screen</div><div class="grow"></div><div class="btn">Turn on step 1</div></div></div><p><b>Permissions + notification pop-up</b>still inside onboarding</p></div>
+  </div>
+  <div class="cols">
+    <div><h4>Learned</h4><ul><li>Random dots look nice but don't mean anything</li><li>Pop-ups covered the screen, competed for attention and repeated Instagram</li><li>Permission and notification steps aren't onboarding; they belong elsewhere</li><li>The flow ended without telling the user what they set up</li></ul></div>
+    <div class="k"><h4>Kept</h4><ul><li>"Do the math" as story 1</li><li>Mascot-led scenes</li><li>The V2 plan card idea</li></ul></div>
+    <div class="d"><h4>Dropped</h4><ul><li>Scattered dots</li><li>Badge dock and pop-up wall</li><li>Permission screen and notification dialog</li></ul></div>
+  </div>
+</section>
+
+<!-- 7 -->
+<section class="stage" id="s7">
+  <h2><span class="n">7</span>Final pass: calm, honest, ends with a plan <a href="../prototype/v1-before-calendar.html">build 1 →</a> <a href="../prototype/v1-before-flap.html">build 2 →</a></h2>
+  <div class="minis">
+    <div class="mini"><div class="frame"><div class="ph dark"><div class="grow center"><div class="big46" style="font-size:30px;font-weight:800">46 days</div><div class="dots365" id="run"></div></div></div></div><p><b>Build 1</b>days in one run, but still a flat grid</p></div>
+    <div class="mini"><div class="frame"><div class="ph dark"><div class="grow center"><div style="position:relative;width:90px"><div class="tearpg"><b>SEP</b><span>6</span></div><div class="tearpg fly"><b>SEP</b><span>5</span></div></div><div class="small">Adding up your year…</div></div></div></div><p><b>Build 2</b>tear-off calendar loader</p></div>
+    <div class="mini"><div class="frame"><div class="ph dark"><div class="pile" style="margin-top:8px"><div class="nt"><i></i><span><b>Insta</b>reel</span></div><div class="nt"><i></i><span><b>YouTube</b>video</span></div><div class="nt"><i></i><span><b>BGMI</b>squad</span></div><div class="nt"><i></i><span><b>Free Fire</b>event</span></div></div><div class="readr" style="margin-top:14px"><div class="rega mid" style="margin:0 auto"></div><div class="book"></div><div class="thought"><i></i></div></div></div></div><p><b>Build 2</b>notification pile across the top</p></div>
+  </div>
+  <div class="cols">
+    <div><h4>Changed</h4><ul><li>Removed permission and notification steps from onboarding</li><li>Added the "Your plan" summary ending</li><li>One ping per app; Rega glances up and thinks about it</li><li>Rega holds his notebook with both hands</li><li>Rewrote every headline, then cut every subtext to one short line</li></ul></div>
+    <div><h4>Learned</h4><ul><li>A 365-dot grid still reads flat; months read better</li><li>The loader was a missed chance for motion</li><li>The pile could use more of the screen</li><li>The calendar flip needed more "flap"</li></ul></div>
+    <div class="k"><h4>Kept</h4><ul><li>Days in one unbroken run</li><li>12-month calendar</li><li>Pile at the top, pill when blocked</li></ul></div>
+  </div>
+</section>
+
+<!-- 8 -->
+<section class="stage fin" id="s8">
+  <h2><span class="n">Final</span>Split-flap loader and the final V1 <a href="../prototype/index.html">prototype →</a> <a href="index.html">wireframes →</a></h2>
+  <div class="minis">
+    <div class="mini"><div class="frame"><div class="ph dark"><div class="grow center"><div class="flapwrap"><div class="ghost"></div><div class="rings"><i></i><i></i></div><div class="flapc"><b>JUL</b><span>17</span><em>−3 h</em></div></div><div class="small" style="margin-top:8px">Adding up your year…</div><div class="lbar"></div></div></div></div><p><b>Split-flap loader</b>slow, flutter, bouncy stop</p></div>
+    <div class="mini"><div class="frame"><div class="ph dark"><div class="big46" style="margin-top:10px">46<small>days</small></div><div class="cal12" data-lost="46"></div><div class="ttl" style="margin-top:10px;font-size:13px">That's <span class="em">46 days</span> of your year.</div></div></div><p><b>12-month calendar</b>Jan + half of Feb, gone</p></div>
+    <div class="mini"><div class="frame"><div class="ph"><div class="title" style="margin-bottom:8px">You're all set</div><div class="win"><b>46 days</b> <span class="tiny">to win back</span><div class="bar"></div></div><div class="plan"><div class="li"><i></i><div><b>Preparing for NEET</b></div></div><div class="li"><i></i><div><b>Blocking 4 apps</b></div></div><div class="li"><i></i><div><b>Daily focus 8 PM</b></div></div></div></div></div><p><b>Your plan</b>lost days become days to win back</p></div>
+  </div>
+  <p class="note">The calendar card is split on a hinge: the top half folds down over the next date with a shadow, the bottom half drops in with a small overshoot. It starts slow, flutters fast through the middle of the year, and lands on 31 Dec with a bounce, then hands over to the 12-month calendar.</p>
+</section>
+
+<section class="sumt">
+  <h2>What carried through every round</h2>
+  <table>
+    <tr><th style="width:28%">Idea</th><th>Where it started</th><th>Where it ended up</th></tr>
+    <tr><td>Get to the first blocked app fast</td><td>Audit, round 1</td><td>~60 s to "Not now, Instagram."</td></tr>
+    <tr><td>Fewer permissions, asked later</td><td>Audit, round 1</td><td>None in onboarding; just-in-time at the first real session</td></tr>
+    <tr><td>Exam as a few big buttons</td><td>Round 1</td><td>4 exams + "Other exam", no search</td></tr>
+    <tr><td>Playful app picking</td><td>Round 2 (swipe deck)</td><td>Pre-picked grid; icons fly into a tray</td></tr>
+    <tr><td>"What pulls you away"</td><td>Round 4</td><td>Drives the apps, the story copy and the pre-picks</td></tr>
+    <tr><td>Show the real cost of scrolling</td><td>Round 1 (real screen time)</td><td>Self-reported time → split-flap loader → 12-month calendar</td></tr>
+    <tr><td>Personal plan</td><td>Round 4 V2</td><td>"Your plan" summary ending in V1; V2 kept as an alternative</td></tr>
+    <tr><td>Time of day</td><td>Asked early in rounds 1–3</td><td>Asked last, after the first focus</td></tr>
+  </table>
+</section>
+
+<script>
+const rnd=document.getElementById('rnd'),run=document.getElementById('run');
+const pick=new Set();while(pick.size<46)pick.add(Math.floor(Math.random()*200));
+rnd.innerHTML=Array.from({length:200},(_,i)=>`<i class="${pick.has(i)?'l':''}"></i>`).join('');
+run.innerHTML=Array.from({length:200},(_,i)=>`<i class="${i<46?'l':''}"></i>`).join('');
+</script>
+
+<script>
+document.querySelectorAll('.cal12').forEach(c=>{
+  const lost=+c.dataset.lost, M=['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];let n=0;
+  c.innerHTML=M.map((m,mi)=>{const off=new Date(2026,mi,1).getDay(),len=new Date(2026,mi+1,0).getDate();let h='',hit=false;
+    for(let k=0;k<len;k++){const l=n<lost;if(l)hit=true;h+=`<i class="${l?'l':''}"></i>`;n++}
+    return `<div class="m"><small class="${hit?'l':''}">${m}</small><div>${'<i class="e"></i>'.repeat(off)}${h}</div></div>`}).join('');
+});
+</script>
+
+</body>
+</html>

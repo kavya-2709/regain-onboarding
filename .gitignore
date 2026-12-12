@@ -1,0 +1,8 @@
+# Private: screen recordings, screenshots, extracted frames
+*.mp4
+*.jpeg
+*.jpg
+*.png
+_frames/
+# Audit notes: out of date and names another candidate; publish later if wanted
+onboarding-audit.md
